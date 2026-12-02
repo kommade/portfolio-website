@@ -121,6 +121,28 @@ export const changeProjectSettings = async (projectKey: string, id: string, data
 
 
 
+export const updateFunStuffMeta = async (id: string, fields: { name?: string; year?: string; desc?: string; tools?: string }) => {
+    await requireAdmin();
+    if (!await redis.exists(id)) return { success: false, message: "Key does not exist" };
+    const update: Record<string, string> = {};
+    if (typeof fields.year === "string") update.year = fields.year.trim();
+    if (typeof fields.desc === "string") update.desc = fields.desc.trim();
+    if (typeof fields.tools === "string") update.tools = fields.tools.trim();
+    let slug: string | undefined;
+    if (typeof fields.name === "string" && fields.name.trim()) {
+        const res = await updateFunStuffName(id, fields.name.trim());
+        if (!res.success) return res;
+        slug = (res as { slug?: string }).slug;
+    }
+    if (Object.keys(update).length) {
+        logger('updateFunStuffMeta', 'HSET', id);
+        await redis.hset(id, update);
+    }
+    updateTag("projects"); updateTag("explorations");
+    return { success: true, slug };
+}
+
+
 export const updateFunStuffName = async (id:string, desc: string) => {
     await requireAdmin();
     if (await redis.exists(id)) {

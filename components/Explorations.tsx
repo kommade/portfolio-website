@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { FunStuffData } from "@/app/fun-stuff/page-client";
+import type { FunStuffData } from "@/app/explorations/page-client";
 import PortfolioShell from "./PortfolioShell";
 
 export type GalleryImage = { url: string; name: string; id: string; slug?: string };
@@ -46,7 +46,7 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
         return keys.flatMap(key => (data[key as keyof FunStuffData] || []).filter((item): item is GalleryImage => !!item?.url));
     }, [data, category]);
 
-    const hrefFor = (item: GalleryImage) => item.slug ? `/fun-stuff/${item.slug}` : null;
+    const hrefFor = (item: GalleryImage) => item.slug ? `/explorations/${item.slug}` : null;
 
     const categoryOf = useMemo(() => {
         const map = new Map<string, string>();
@@ -56,7 +56,7 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
         return map;
     }, [data]);
 
-    return <PortfolioShell title="Explorations" tools={admin && <Link className="m-regular" href="/fun-stuff?edit=true">Edit explorations</Link>}>
+    return <PortfolioShell title="Explorations" tools={admin && <Link className="m-regular" href="/explorations?edit=true">Edit explorations</Link>}>
         <div className="exploration-layout">
             {view === "grid"
                 ? (images.length ? <div className="exploration-scroll">

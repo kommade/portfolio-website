@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HeaderComponent, FooterComponent } from "@/components/index";
 
-export interface ExplorationItemData { slug: string; name: string; url: string; category: string; desc: string; tools: string; process: string[] }
+export interface ExplorationItemData { slug: string; name: string; url: string; category: string; year: string; desc: string; tools: string; process: string[] }
 export interface ExplorationNeighbor { slug: string; name: string; url: string }
 
 const isVideo = (url: string) => /\.(mp4|webm)$/i.test(url);
@@ -22,9 +22,9 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
 
     useEffect(() => {
         const handler = (event: KeyboardEvent) => {
-            if (event.key === "Escape") router.push("/fun-stuff");
-            if (event.key === "ArrowLeft" && prev) router.push(`/fun-stuff/${prev.slug}`);
-            if (event.key === "ArrowRight" && next) router.push(`/fun-stuff/${next.slug}`);
+            if (event.key === "Escape") router.push("/explorations");
+            if (event.key === "ArrowLeft" && prev) router.push(`/explorations/${prev.slug}`);
+            if (event.key === "ArrowRight" && next) router.push(`/explorations/${next.slug}`);
         };
         window.addEventListener("keydown", handler);
         return () => window.removeEventListener("keydown", handler);
@@ -36,11 +36,11 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
         <div className="w-screen relative flex flex-col">
             <HeaderComponent />
             <section className="exploration-item">
-                <Link className="exploration-item-return m-regular" href="/fun-stuff">← All explorations</Link>
+                <Link className="exploration-item-return m-regular" href="/explorations">← All explorations</Link>
                 <div className="exploration-item-grid">
                     <div className="exploration-item-main">
                         <h2 className="exploration-item-title">{item.name}</h2>
-                        <p className="exploration-item-category s-regular">{categoryLabel}{item.tools ? "" : ""}</p>
+                        <p className="exploration-item-category s-regular">{categoryLabel}{item.year ? ` — ${item.year}` : ""}</p>
                         <div className="exploration-item-stage" style={{ viewTransitionName: `exploration-${item.slug}` }}>
                             {badge && <span className={`exploration-badge exploration-stage-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
                             {isVideo(item.url)
@@ -71,9 +71,9 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
                 </div>
                 <nav className="exploration-item-nav" aria-label="Item navigation">
                     {prev
-                        ? <Link className="exploration-item-nav-link m-regular" href={`/fun-stuff/${prev.slug}`} aria-label={`Previous: ${prev.name}`}>← Previous</Link>
+                        ? <Link className="exploration-item-nav-link m-regular" href={`/explorations/${prev.slug}`} aria-label={`Previous: ${prev.name}`}>← Previous</Link>
                         : <span />}
-                    {next && <Link className="exploration-item-nav-next" href={`/fun-stuff/${next.slug}`} aria-label={`Next: ${next.name}`}>
+                    {next && <Link className="exploration-item-nav-next" href={`/explorations/${next.slug}`} aria-label={`Next: ${next.name}`}>
                         <span className="m-regular">Next</span>
                         <span className="exploration-item-nav-thumb"><Image src={next.url} alt="" fill sizes="40px" /></span>
                         <span className="m-regular">{next.name} →</span>

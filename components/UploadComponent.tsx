@@ -229,7 +229,7 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                             if (out.success) {
                                 setPopUp({ message: "Upload successful!", type: "success", duration: 1000 })
                                 setTimeout(() => {
-                                    router.push("/fun-stuff");
+                                    router.push("/explorations");
                                     setSubmit(false)
                                 }, 1000);
                             } else {
@@ -244,6 +244,12 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                                     Name:
                                 </label>
                                 <input className={`w-[300px] h-[42px] bg-neutral-200 pl-2 s-regular focus:ring-2`} spellCheck={false} name="name" required autoComplete="off"/>
+                            </section>
+                            <section className="flex flex-col mt-2 gap-2.5">
+                                <label className="xs-semibold text-start text-eggplant-purple">
+                                    Year:
+                                </label>
+                                <input className={`w-[300px] h-[42px] bg-neutral-200 pl-2 s-regular focus:ring-2`} spellCheck={false} name="year" inputMode="numeric" pattern="\d{4}" title="4-digit year, e.g. 2024" autoComplete="off"/>
                             </section>
                             <section className="flex flex-col mt-2 gap-2.5">
                                 <label className="xs-semibold text-start text-eggplant-purple">

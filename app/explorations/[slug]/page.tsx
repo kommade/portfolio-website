@@ -42,7 +42,7 @@ const ExplorationItemWrapper = async ({ params }: { params: Promise<{ slug: stri
     const detail = detailRes.data as Record<string, string>;
     const label = (key: string) => key === "craft" ? "Finished Objects" : key.charAt(0).toUpperCase() + key.slice(1);
     return <ExplorationItem
-        item={{ ...flat[index], desc: typeof detail.desc === "string" ? detail.desc : "", tools: typeof detail.tools === "string" ? detail.tools : "", process: [detail.process1, detail.process2, detail.process3].filter((url): url is string => typeof url === "string" && url.length > 0) }}
+        item={{ ...flat[index], year: typeof detail.year === "string" ? detail.year : "", desc: typeof detail.desc === "string" ? detail.desc : "", tools: typeof detail.tools === "string" ? detail.tools : "", process: [detail.process1, detail.process2, detail.process3].filter((url): url is string => typeof url === "string" && url.length > 0) }}
         categoryLabel={label(flat[index].category)}
         prev={index > 0 ? flat[index - 1] : null}
         next={index < flat.length - 1 ? flat[index + 1] : null}

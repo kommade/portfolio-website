@@ -59,6 +59,16 @@ const nextConfig = {
                 destination: "/case-stories/:path*",
                 permanent: true,
             },
+            {
+                source: "/fun-stuff",
+                destination: "/explorations",
+                permanent: true,
+            },
+            {
+                source: "/fun-stuff/:path*",
+                destination: "/explorations/:path*",
+                permanent: true,
+            },
         ];
     },
     async rewrites() {

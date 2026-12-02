@@ -10,7 +10,7 @@ import { PopUpComponent, usePopUp } from "./PopUpComponent";
 export const portfolioNavigation = [
     { label: "HOME", href: "/" },
     { label: "CASE STORIES", href: "/case-stories" },
-    { label: "EXPLORATIONS", href: "/fun-stuff" },
+    { label: "EXPLORATIONS", href: "/explorations" },
     { label: "CONTACT", href: "/contact" },
 ];
 
@@ -75,12 +75,12 @@ const Header = ({ isLoginPage = false, isNewPage = false, newHidden = false }) =
             setPopUp({ message: "You are already in edit mode!", type: "message", duration: 1000 })
             return;
         }
-        const editableRoutes = ["/fun-stuff", "/case-stories"]
+        const editableRoutes = ["/explorations", "/case-stories"]
         if (editableRoutes.map((route) => pathname.startsWith(route)).some((bool) => bool)) {
             if (pathname.startsWith("/case-stories")) {
                 router.push(`${pathname}?edit=true`)
-            } else if (pathname.startsWith("/fun-stuff")) {
-                router.push("/fun-stuff?edit=true")
+            } else if (pathname.startsWith("/explorations")) {
+                router.push("/explorations?edit=true")
             }
         } else {
             setPopUp({ message: "Go to the page you want to edit first! To edit project thumbnails or delete projects, go to /case-stories!", type: "message", duration: 2000 })

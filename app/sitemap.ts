@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.8,
         },
         {
-            url: 'https://juliettekhoo.vercel.app/fun-stuff',
+            url: 'https://juliettekhoo.vercel.app/explorations',
             lastModified: new Date(),
             changeFrequency: 'daily',
             priority: 0.5,

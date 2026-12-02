@@ -109,7 +109,7 @@ export const getAllCategoryData = async (ids: string[]) => {
         if (!res.success) {
             success = false;
         }
-        return {id: id, ...res.data} as { id: string, name: string, url: string, slug?: string } | null;
+        return {id: id, ...res.data} as { id: string, name: string, url: string, slug?: string, year?: string, desc?: string, tools?: string } | null;
     }))
     return { success: success, data: data }
 }

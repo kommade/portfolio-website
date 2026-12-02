@@ -6,10 +6,10 @@ import Explorations from "@/components/Explorations";
 import ExplorationsEditor from "@/components/ExplorationsEditor";
 
 export interface FunStuffData {
-    interaction: ({ id:string, name: string, url: string, slug?: string } | null)[];
-    sketchbook: ({ id:string, name: string, url: string, slug?: string } | null)[];
-    photography: ({ id:string, name: string, url: string, slug?: string } | null)[];
-    craft: ({ id:string, name: string, url: string, slug?: string } | null)[]
+    interaction: ({ id:string, name: string, url: string, slug?: string, year?: string, desc?: string, tools?: string } | null)[];
+    sketchbook: ({ id:string, name: string, url: string, slug?: string, year?: string, desc?: string, tools?: string } | null)[];
+    photography: ({ id:string, name: string, url: string, slug?: string, year?: string, desc?: string, tools?: string } | null)[];
+    craft: ({ id:string, name: string, url: string, slug?: string, year?: string, desc?: string, tools?: string } | null)[]
 }
 
 export const FunStuff = ({ data, role }: { data: FunStuffData, role: "none" | "member" | "admin" | "expired" }) => {

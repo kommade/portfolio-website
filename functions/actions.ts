@@ -81,6 +81,7 @@ export const getRole = async () => {
 
 export const submitNewFunStuff = async (formData: FormData) => {
     if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
+    const year = String(formData.get("year") || "").trim();
     const category = formData.get("type")!;
     const keys = await redis.keys(`${category}:*`);
     const nextId = keys.reduce((max, key) => Math.max(max, parseInt(key.split(":")[1] || "0", 10) + 1), 0);
@@ -114,6 +115,7 @@ export const submitNewFunStuff = async (formData: FormData) => {
         await redis.hset(`${category}:${nextId}`, {
             name: formData.get("name"),
             slug,
+            ...(year ? { year } : {}),
             url: `https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/funstuff/${category}/${image.name}?versionID=${res.VersionId}`
         });
         await redis.set(`exploration:${slug}`, `${category}:${nextId}`);
