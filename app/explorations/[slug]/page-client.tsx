@@ -31,7 +31,6 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
         return () => window.removeEventListener("keydown", handler);
     }, [prev, next, router]);
 
-    const badge = isVideo(item.url) ? "Video" : item.category === "interaction" ? "Interactive" : null;
 
     return <main className="flex flex-col items-center justify-between overflow-x-clip">
         <div className="w-screen relative flex flex-col">
@@ -43,7 +42,6 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
                         <h2 className="exploration-item-title">{item.name}</h2>
                         <p className="exploration-item-category s-regular">{categoryLabel}{item.year ? ` — ${item.year}` : ""}</p>
                         <div ref={stageRef} className="exploration-item-stage" style={{ viewTransitionName: `exploration-${item.slug}` }}>
-                            {badge && <span className={`exploration-badge exploration-stage-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
                             {isVideo(item.url)
                                 ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
                                 : item.category === "interaction" && !/\.(jpe?g|png|gif|webp|avif)$/i.test(item.url)

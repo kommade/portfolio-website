@@ -18,28 +18,21 @@ const categories: { key: CategoryKey; label: string; helper?: string }[] = [
     { key: "sketchbook", label: "Sketchbook" },
 ];
 
-const badgeFor = (categoryKey: string, url: string): "Video" | "Interactive" | null => {
-    if (/\.mp4$/i.test(url)) return "Video";
-    if (categoryKey === "interaction") return "Interactive";
-    return null;
-};
-
-function tileContent(item: GalleryImage, badge: "Video" | "Interactive" | null, index: number) {
+function tileContent(item: GalleryImage, index: number) {
     return <>
-        {badge === "Video"
+        {/\.mp4$/i.test(item.url)
             ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
             : <Image className="exploration-media" src={item.url} alt={item.name} fill sizes="(max-width:800px) 45vw, 400px" priority={index < 5} />}
         <span className="exploration-shade" aria-hidden="true" />
         <span className="exploration-caption">
             <span className="exploration-caption-title m-regular">{item.name}</span>
         </span>
-        {badge && <span className={`exploration-badge exploration-tile-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
     </>;
 }
 
 export default function Explorations({ data, admin }: { data: FunStuffData; admin: boolean }) {
     const [category, setCategory] = useState<CategoryKey>("all");
-    const [view, setView] = useState<"grid" | "index">("grid");
+    // const [view, setView] = useState<"grid" | "index">("grid"); // Index view hidden per review — design exists but no mockup
 
     const images = useMemo(() => {
         const keys = category === "all" ? ["photography", "interaction", "craft", "sketchbook"] : [category];
@@ -58,31 +51,31 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
 
     return <PortfolioShell title="Explorations" tools={admin && <Link className="m-regular" href="/explorations?edit=true">Edit explorations</Link>}>
         <div className="exploration-layout">
-            {view === "grid"
-                ? (images.length ? <div className="exploration-scroll">
-                    <div className="exploration-grid" id="exploration-gallery" aria-label={categories.find(item => item.key === category)?.label}>
-                        {images.map((item, index) => {
-                            const href = hrefFor(item);
-                            const badge = badgeFor(category === "all" ? categoryOf.get(item.id) || "" : category, item.url);
-                            return href
-                                ? <Link className="exploration-tile" key={item.id} href={href} aria-label={`View ${item.name}`} style={{ viewTransitionName: `exploration-${item.slug}` }}>
-                                    {tileContent(item, badge, index)}
-                                </Link>
-                                : <div className="exploration-tile" key={item.id}>
-                                    {tileContent(item, badge, index)}
-                                </div>;
-                        })}
-                    </div>
-                </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>)
-                : <ol className="exploration-index" id="exploration-gallery">
-                    {images.map((item, index) => <li key={item.id}>
-                        <Link className="exploration-index-row h5" href={hrefFor(item) || "#"}>
-                            <span className="exploration-index-number">{String(index + 1).padStart(2, "0")}</span>
-                            <span className="exploration-index-name">{item.name}</span>
-                            <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>
-                        </Link>
-                    </li>)}
-                </ol>}
+            {images.length ? <div className="exploration-scroll">
+                <div className="exploration-grid" id="exploration-gallery" aria-label={categories.find(item => item.key === category)?.label}>
+                    {images.map((item, index) => {
+                        const href = hrefFor(item);
+                        return href
+                            ? <Link className="exploration-tile" key={item.id} href={href} aria-label={`View ${item.name}`} style={{ viewTransitionName: `exploration-${item.slug}` }}>
+                                {tileContent(item, index)}
+                            </Link>
+                            : <div className="exploration-tile" key={item.id}>
+                                {tileContent(item, index)}
+                            </div>;
+                    })}
+                </div>
+            </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>}
+            {/* Index view (commented out per review — no Figma mockup yet):
+            <ol className="exploration-index" id="exploration-gallery">
+                {images.map((item, index) => <li key={item.id}>
+                    <Link className="exploration-index-row h5" href={hrefFor(item) || "#"}>
+                        <span className="exploration-index-number">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="exploration-index-name">{item.name}</span>
+                        <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>
+                    </Link>
+                </li>)}
+            </ol>
+            */}
             <aside className="exploration-sidebar">
                 <nav className="exploration-filters" aria-label="Exploration categories">
                     {categories.map(item => <button
@@ -95,14 +88,6 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
                         {item.helper && <span className="exploration-filter-helper s-regular">{item.helper}</span>}
                     </button>)}
                 </nav>
-                <div className="exploration-view-toggle" role="group" aria-label="View mode">
-                    <button className="s-regular" aria-pressed={view === "grid"} onClick={() => setView("grid")}>Grid</button>
-                    <button className="s-regular" aria-pressed={view === "index"} onClick={() => setView("index")}>Index</button>
-                </div>
-                <div className="exploration-key">
-                    <span className="exploration-badge s-regular">Video</span>
-                    <span className="exploration-badge s-regular">Interactive</span>
-                </div>
             </aside>
         </div>
     </PortfolioShell>;
