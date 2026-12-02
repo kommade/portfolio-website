@@ -8,15 +8,15 @@ import PortfolioShell from "./PortfolioShell";
 
 export type GalleryImage = { url: string; name: string; id: string };
 
+type CategoryKey = "all" | "photography" | "interaction" | "craft" | "sketchbook";
+
 const categories: { key: CategoryKey; label: string; helper?: string }[] = [
     { key: "all", label: "All" },
     { key: "photography", label: "Photography" },
     { key: "interaction", label: "Interaction" },
     { key: "craft", label: "Finished Objects", helper: "Crochet and other makes" },
     { key: "sketchbook", label: "Sketchbook" },
-] as const;
-
-type CategoryKey = "all" | "photography" | "interaction" | "craft" | "sketchbook";
+];
 
 const badgeFor = (categoryKey: string, url: string): "Video" | "Interactive" | null => {
     if (/\.mp4$/i.test(url)) return "Video";
@@ -43,6 +43,34 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
 
     return <PortfolioShell title="Explorations" tools={admin && <Link className="m-regular" href="/fun-stuff?edit=true">Edit explorations</Link>}>
         <div className="exploration-layout">
+            {view === "grid"
+                ? (images.length ? <div className="exploration-scroll">
+                    <div className="exploration-grid" id="exploration-gallery" aria-label={categories.find(item => item.key === category)?.label}>
+                        {images.map((item, index) => {
+                            const badge = badgeFor(category === "all" ? categoryOf.get(item.id) || "" : category, item.url);
+                            return <Link className="exploration-tile" key={item.id} href={`/fun-stuff/${item.id}`} aria-label={`View ${item.name}`} style={{ viewTransitionName: `exploration-${item.id}` }}>
+                                {badge === "Video"
+                                    ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
+                                    : <Image className="exploration-media" src={item.url} alt={item.name} fill sizes="(max-width:800px) 45vw, 400px" priority={index < 5} />}
+                                <span className="exploration-shade" aria-hidden="true" />
+                                <span className="exploration-caption">
+                                    <span className="exploration-caption-title m-regular">{item.name}</span>
+                                    <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>
+                                </span>
+                                {badge && <span className={`exploration-badge exploration-tile-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
+                            </Link>;
+                        })}
+                    </div>
+                </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>)
+                : <ol className="exploration-index" id="exploration-gallery">
+                    {images.map((item, index) => <li key={item.id}>
+                        <Link className="exploration-index-row h5" href={`/fun-stuff/${item.id}`}>
+                            <span className="exploration-index-number">{String(index + 1).padStart(2, "0")}</span>
+                            <span className="exploration-index-name">{item.name}</span>
+                            <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>
+                        </Link>
+                    </li>)}
+                </ol>}
             <aside className="exploration-sidebar">
                 <nav className="exploration-filters" aria-label="Exploration categories">
                     {categories.map(item => <button
@@ -64,33 +92,6 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
                     <span className="exploration-badge s-regular">Interactive</span>
                 </div>
             </aside>
-            {view === "grid" ? (images.length ? <div className="exploration-scroll">
-                <div className="exploration-grid" id="exploration-gallery" aria-label={categories.find(item => item.key === category)?.label}>
-                    {images.map((item, index) => {
-                        const badge = badgeFor(category === "all" ? categoryOf.get(item.id) || "" : category, item.url);
-                        return <Link className="exploration-tile" key={item.id} href={`/fun-stuff/${item.id}`} aria-label={`View ${item.name}`} style={{ viewTransitionName: `exploration-${item.id}` }}>
-                            {badge === "Video"
-                                ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
-                                : <Image className="exploration-media" src={item.url} alt={item.name} fill sizes="(max-width:800px) 45vw, 400px" priority={index < 5} />}
-                            <span className="exploration-shade" aria-hidden="true" />
-                            <span className="exploration-caption">
-                                <span className="exploration-caption-title m-regular">{item.name}</span>
-                                <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>
-                            </span>
-                            {badge && <span className={`exploration-badge exploration-tile-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
-                        </Link>;
-                    })}
-                </div>
-            </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>)
-            : <ol className="exploration-index" id="exploration-gallery">
-                {images.map((item, index) => <li key={item.id}>
-                    <Link className="exploration-index-row h5" href={`/fun-stuff/${item.id}`}>
-                        <span className="exploration-index-number">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="exploration-index-name">{item.name}</span>
-                        <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>
-                    </Link>
-                </li>)}
-            </ol>}
         </div>
     </PortfolioShell>;
 }

@@ -588,14 +588,14 @@ input[type=number] {
 .key-form input { background: var(--color-monsoon-50); border-radius: 50px; padding: 8px 16px; min-width: 0; width: 100%; font: inherit; }
 .key-form .design-button { width: 42px; height: 42px; flex: none; padding: 4px; }
 .key-form label { display: grid; gap: 4px; }
-.exploration-layout { margin: 0 40px 52px; display: grid; grid-template-columns: minmax(0,1002fr) minmax(220px,280fr); gap: 43px; align-items: start; }
+.exploration-layout { margin: 0 40px 52px; display: grid; grid-template-columns: minmax(0,1002fr) minmax(170px,180fr); gap: 43px; align-items: start; }
 .exploration-sidebar { display: flex; flex-direction: column; gap: 32px; }
 .exploration-filters { display: flex; flex-direction: column; }
-.exploration-filter { position: relative; text-align: left; padding: 17px 0 17px 18px; border-top: 1px solid var(--color-monsoon-100); background: none; cursor: pointer; color: inherit; transition: color .2s; }
+.exploration-filter { position: relative; text-align: left; padding: 10px 0 10px 18px; border-top: 1px solid var(--color-monsoon-100); background: none; cursor: pointer; color: inherit; transition: color .2s; font-size: 18px; }
 .exploration-filter-label { display: block; }
 .exploration-filter-helper { display: block; margin-top: 4px; color: var(--color-monsoon-700, var(--color-monsoon-900)); }
 .exploration-filter[aria-pressed="true"] { color: var(--color-jacksons-purple-500); border-top-color: var(--color-jacksons-purple-500); }
-.exploration-filter[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 24px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-jacksons-purple-500); }
+.exploration-filter[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-jacksons-purple-500); }
 .exploration-view-toggle { display: inline-flex; width: fit-content; border: 1px solid var(--color-monsoon-100); border-radius: 999px; overflow: hidden; }
 .exploration-view-toggle button { padding: 7px 18px; background: none; border: 0; cursor: pointer; }
 .exploration-view-toggle button[aria-pressed="true"] { background: var(--color-jacksons-purple-500); color: #fff; }
