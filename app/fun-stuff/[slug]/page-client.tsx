@@ -6,21 +6,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HeaderComponent, FooterComponent } from "@/components/index";
 
-export interface ExplorationItemData { slug: string; name: string; url: string; category: string }
+export interface ExplorationItemData { slug: string; name: string; url: string; category: string; desc: string; tools: string; process: string[] }
+export interface ExplorationNeighbor { slug: string; name: string; url: string }
 
 const isVideo = (url: string) => /\.(mp4|webm)$/i.test(url);
+const isGif = (url: string) => /\.gif$/i.test(url);
 
-export const ExplorationItem = ({ item, categoryLabel, prev, next, counter }: {
+export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
     item: ExplorationItemData;
     categoryLabel: string;
-    prev: ExplorationItemData | null;
-    next: ExplorationItemData | null;
-    counter: { current: number; total: number };
+    prev: ExplorationNeighbor | null;
+    next: ExplorationNeighbor | null;
 }) => {
     const router = useRouter();
 
     useEffect(() => {
         const handler = (event: KeyboardEvent) => {
+            if (event.key === "Escape") router.push("/fun-stuff");
             if (event.key === "ArrowLeft" && prev) router.push(`/fun-stuff/${prev.slug}`);
             if (event.key === "ArrowRight" && next) router.push(`/fun-stuff/${next.slug}`);
         };
@@ -34,29 +36,49 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next, counter }: {
         <div className="w-screen relative flex flex-col">
             <HeaderComponent />
             <section className="exploration-item">
-                <div className="exploration-item-stage" style={{ viewTransitionName: `exploration-${item.slug}` }}>
-                    {isVideo(item.url)
-                        ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
-                        : item.category === "interaction" && !/\.(jpe?g|png|gif|webp|avif)$/i.test(item.url)
-                            ? <iframe src={item.url} title={item.name} allowFullScreen />
-                            : <Image src={item.url} alt={item.name} width={1200} height={1600} sizes="(max-width:800px) 92vw, 900px" priority unoptimized={item.category === "interaction"} />}
-                </div>
-                <div className="exploration-item-meta">
-                    <div>
-                        {badge && <span className={`exploration-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
+                <Link className="exploration-item-return m-regular" href="/fun-stuff">← All explorations</Link>
+                <div className="exploration-item-grid">
+                    <div className="exploration-item-main">
                         <h2 className="exploration-item-title">{item.name}</h2>
-                        <p className="exploration-item-category s-regular">{categoryLabel}</p>
+                        <p className="exploration-item-category s-regular">{categoryLabel}{item.tools ? "" : ""}</p>
+                        <div className="exploration-item-stage" style={{ viewTransitionName: `exploration-${item.slug}` }}>
+                            {badge && <span className={`exploration-badge exploration-stage-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
+                            {isVideo(item.url)
+                                ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
+                                : item.category === "interaction" && !/\.(jpe?g|png|gif|webp|avif)$/i.test(item.url)
+                                    ? <iframe src={item.url} title={item.name} allowFullScreen />
+                                    : <Image src={item.url} alt={item.name} width={860} height={520} sizes="(max-width:800px) 92vw, 860px" priority unoptimized={isGif(item.url)} />}
+                        </div>
                     </div>
-                    <nav className="exploration-item-nav" aria-label="Item navigation">
-                        {prev
-                            ? <Link className="exploration-item-nav-link m-regular" href={`/fun-stuff/${prev.slug}`} aria-label="Previous item">← Previous</Link>
-                            : <span />}
-                        <span className="photo-count"><h5>{String(counter.current).padStart(2, "0")}</h5><h5>{String(counter.total).padStart(2, "0")}</h5></span>
-                        {next
-                            ? <Link className="exploration-item-nav-link m-regular" href={`/fun-stuff/${next.slug}`} aria-label="Next item">Next →</Link>
-                            : <span />}
-                    </nav>
+                    {(item.desc || item.tools || item.process.length > 0) && <aside className="exploration-item-context">
+                        {item.desc && <>
+                            <h4 className="h6">About</h4>
+                            <p className="s-regular">{item.desc}</p>
+                        </>}
+                        {item.tools && <>
+                            <h4 className="h6">Made with</h4>
+                            <p className="s-regular">{item.tools}</p>
+                        </>}
+                        {item.process.length > 0 && <>
+                            <h4 className="h6">Process</h4>
+                            <div className="exploration-item-process">
+                                {item.process.map((url, i) => <span key={url} className="exploration-item-process-thumb">
+                                    <Image src={url} alt={`${item.name} process ${i + 1}`} fill sizes="116px" />
+                                </span>)}
+                            </div>
+                        </>}
+                    </aside>}
                 </div>
+                <nav className="exploration-item-nav" aria-label="Item navigation">
+                    {prev
+                        ? <Link className="exploration-item-nav-link m-regular" href={`/fun-stuff/${prev.slug}`} aria-label={`Previous: ${prev.name}`}>← Previous</Link>
+                        : <span />}
+                    {next && <Link className="exploration-item-nav-next" href={`/fun-stuff/${next.slug}`} aria-label={`Next: ${next.name}`}>
+                        <span className="m-regular">Next</span>
+                        <span className="exploration-item-nav-thumb"><Image src={next.url} alt="" fill sizes="40px" /></span>
+                        <span className="m-regular">{next.name} →</span>
+                    </Link>}
+                </nav>
             </section>
             <FooterComponent />
         </div>
