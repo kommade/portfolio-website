@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 
 export type GalleryImage = { url: string; name: string; id: string };
 
+export const isVideo = (url: string) => /\.(mp4|webm)$/i.test(url);
+
 export default function PhotoViewer({ images, index, close }: { images: GalleryImage[]; index: number; close: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const scroll = useRef<HTMLDivElement>(null);
@@ -37,7 +39,10 @@ export default function PhotoViewer({ images, index, close }: { images: GalleryI
         <button autoFocus className="photo-close" aria-label="Close photo viewer" onClick={close}><X aria-hidden="true" /></button>
         <div ref={scroll} className="photo-scroll">
             {images.map((item, i) => <figure className="photo-slide" key={`${item.id}-${i}`} data-index={i}>
-                <Image src={item.url} alt={item.name} width={1200} height={1600} sizes="(max-width:800px) 85vw, 960px" priority={i === index} />
+                {isVideo(item.url)
+                    ? <video src={item.url} autoPlay muted loop playsInline controls aria-label={item.name} />
+                    : <Image src={item.url} alt={item.name} width={1200} height={1600} sizes="(max-width:800px) 85vw, 960px" priority={i === index} />}
+                {item.name && <figcaption className="photo-caption s-regular">{item.name}</figcaption>}
             </figure>)}
         </div>
         <div className="photo-controls">
