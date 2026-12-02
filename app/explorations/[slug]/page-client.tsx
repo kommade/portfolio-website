@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,6 +19,7 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
     next: ExplorationNeighbor | null;
 }) => {
     const router = useRouter();
+    const stageRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const handler = (event: KeyboardEvent) => {
@@ -41,13 +42,19 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next }: {
                     <div className="exploration-item-main">
                         <h2 className="exploration-item-title">{item.name}</h2>
                         <p className="exploration-item-category s-regular">{categoryLabel}{item.year ? ` — ${item.year}` : ""}</p>
-                        <div className="exploration-item-stage" style={{ viewTransitionName: `exploration-${item.slug}` }}>
+                        <div ref={stageRef} className="exploration-item-stage" style={{ viewTransitionName: `exploration-${item.slug}` }}>
                             {badge && <span className={`exploration-badge exploration-stage-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
                             {isVideo(item.url)
                                 ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
                                 : item.category === "interaction" && !/\.(jpe?g|png|gif|webp|avif)$/i.test(item.url)
                                     ? <iframe src={item.url} title={item.name} allowFullScreen />
                                     : <Image src={item.url} alt={item.name} width={860} height={520} sizes="(max-width:800px) 92vw, 860px" priority unoptimized={isGif(item.url)} />}
+                            <button className="exploration-item-fullscreen s-regular" onClick={() => {
+                                const stage = stageRef.current;
+                                if (!stage) return;
+                                if (document.fullscreenElement) document.exitFullscreen();
+                                else stage.requestFullscreen?.();
+                            }} aria-label="Open full screen">⛶ Full screen</button>
                         </div>
                     </div>
                     {(item.desc || item.tools || item.process.length > 0) && <aside className="exploration-item-context">
