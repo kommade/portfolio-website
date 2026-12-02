@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { FunStuffData } from "@/app/fun-stuff/page-client";
 import PortfolioShell from "./PortfolioShell";
 
-export type GalleryImage = { url: string; name: string; id: string };
+export type GalleryImage = { url: string; name: string; id: string; slug?: string };
 
 type CategoryKey = "all" | "photography" | "interaction" | "craft" | "sketchbook";
 
@@ -24,6 +24,19 @@ const badgeFor = (categoryKey: string, url: string): "Video" | "Interactive" | n
     return null;
 };
 
+function tileContent(item: GalleryImage, badge: "Video" | "Interactive" | null, index: number) {
+    return <>
+        {badge === "Video"
+            ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
+            : <Image className="exploration-media" src={item.url} alt={item.name} fill sizes="(max-width:800px) 45vw, 400px" priority={index < 5} />}
+        <span className="exploration-shade" aria-hidden="true" />
+        <span className="exploration-caption">
+            <span className="exploration-caption-title m-regular">{item.name}</span>
+        </span>
+        {badge && <span className={`exploration-badge exploration-tile-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
+    </>;
+}
+
 export default function Explorations({ data, admin }: { data: FunStuffData; admin: boolean }) {
     const [category, setCategory] = useState<CategoryKey>("all");
     const [view, setView] = useState<"grid" | "index">("grid");
@@ -32,6 +45,8 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
         const keys = category === "all" ? ["photography", "interaction", "craft", "sketchbook"] : [category];
         return keys.flatMap(key => (data[key as keyof FunStuffData] || []).filter((item): item is GalleryImage => !!item?.url));
     }, [data, category]);
+
+    const hrefFor = (item: GalleryImage) => item.slug ? `/fun-stuff/${item.slug}` : null;
 
     const categoryOf = useMemo(() => {
         const map = new Map<string, string>();
@@ -47,24 +62,21 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
                 ? (images.length ? <div className="exploration-scroll">
                     <div className="exploration-grid" id="exploration-gallery" aria-label={categories.find(item => item.key === category)?.label}>
                         {images.map((item, index) => {
+                            const href = hrefFor(item);
                             const badge = badgeFor(category === "all" ? categoryOf.get(item.id) || "" : category, item.url);
-                            return <Link className="exploration-tile" key={item.id} href={`/fun-stuff/${item.id}`} aria-label={`View ${item.name}`} style={{ viewTransitionName: `exploration-${item.id}` }}>
-                                {badge === "Video"
-                                    ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
-                                    : <Image className="exploration-media" src={item.url} alt={item.name} fill sizes="(max-width:800px) 45vw, 400px" priority={index < 5} />}
-                                <span className="exploration-shade" aria-hidden="true" />
-                                <span className="exploration-caption">
-                                    <span className="exploration-caption-title m-regular">{item.name}</span>
-                                    <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>
-                                </span>
-                                {badge && <span className={`exploration-badge exploration-tile-badge s-regular${badge === "Interactive" ? " is-interactive" : ""}`}>{badge}</span>}
-                            </Link>;
+                            return href
+                                ? <Link className="exploration-tile" key={item.id} href={href} aria-label={`View ${item.name}`} style={{ viewTransitionName: `exploration-${item.slug}` }}>
+                                    {tileContent(item, badge, index)}
+                                </Link>
+                                : <div className="exploration-tile" key={item.id}>
+                                    {tileContent(item, badge, index)}
+                                </div>;
                         })}
                     </div>
                 </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>)
                 : <ol className="exploration-index" id="exploration-gallery">
                     {images.map((item, index) => <li key={item.id}>
-                        <Link className="exploration-index-row h5" href={`/fun-stuff/${item.id}`}>
+                        <Link className="exploration-index-row h5" href={hrefFor(item) || "#"}>
                             <span className="exploration-index-number">{String(index + 1).padStart(2, "0")}</span>
                             <span className="exploration-index-name">{item.name}</span>
                             <span className="exploration-caption-meta s-regular">{categoryOf.get(item.id)}</span>

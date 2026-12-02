@@ -124,9 +124,18 @@ export const changeProjectSettings = async (projectKey: string, id: string, data
 export const updateFunStuffName = async (id:string, desc: string) => {
     await requireAdmin();
     if (await redis.exists(id)) {
+        const { slugifyName } = await import("@/functions/db");
+        const oldSlug = await redis.hget(id, "slug");
+        const base = slugifyName(desc);
+        let slug = base;
+        for (let i = 2; slug !== oldSlug && await redis.exists(`exploration:${slug}`); i++) slug = `${base.slice(0, 78)}-${i}`;
         logger('updateFunStuffName', 'HSET', id);
-        await redis.hset(id, { "name": desc })
-        updateTag("projects"); updateTag("explorations"); return { success: true }
+        await redis.hset(id, { "name": desc, "slug": slug });
+        if (typeof oldSlug === "string" && oldSlug && oldSlug !== slug) {
+            await redis.del(`exploration:${oldSlug}`);
+        }
+        await redis.set(`exploration:${slug}`, id);
+        updateTag("projects"); updateTag("explorations"); return { success: true, slug }
     }
     return { success: false, message: "Key does not exist" }
 }
@@ -157,6 +166,10 @@ export const deleteItem = async (key: string) => {
                 if (funstuffData && typeof funstuffData === "string" && funstuffData.startsWith("https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/")) {
                     const id = funstuffData.split("funstuff/")[1];
                     await s3.send(new DeleteObjectCommand({ Bucket: Bucket, Key: `funstuff/${id}` }));
+                }
+                const slug = await redis.hget(key, "slug");
+                if (typeof slug === "string" && slug) {
+                    await redis.del(`exploration:${slug}`);
                 }
             } else {
                 return { success: false, message: "Cannot delete this key" }

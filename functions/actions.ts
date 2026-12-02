@@ -83,16 +83,20 @@ export const submitNewFunStuff = async (formData: FormData) => {
     if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
     const category = formData.get("type")!;
     const keys = await redis.keys(`${category}:*`);
-    const nextId = keys.length;
+    const nextId = keys.reduce((max, key) => Math.max(max, parseInt(key.split(":")[1] || "0", 10) + 1), 0);
     const image = formData.get('image') as File;
     const imageBuffer = await image.arrayBuffer();
-    const sizeof = sizeOf(new Uint8Array(imageBuffer));
+    const isMediaFile = /video\/|image\/gif/i.test(image.type);
     const imageBody = Buffer.from(imageBuffer);
-    if (!sizeof.width || !sizeof.height) {
-        return { success: false, message: "Unable to confirm aspect ratio of image" }
-    }
-    if ((sizeof.width / sizeof.height) < (5 / 7) || (sizeof.width / sizeof.height) > (3 / 2)) {
-        return { success: false, message: "Image aspect ratio too small/large" }
+    let sizeof: { width?: number, height?: number } = {};
+    if (!isMediaFile) {
+        sizeof = sizeOf(new Uint8Array(imageBuffer));
+        if (!sizeof.width || !sizeof.height) {
+            return { success: false, message: "Unable to confirm aspect ratio of image" }
+        }
+        if ((sizeof.width / sizeof.height) < (5 / 7) || (sizeof.width / sizeof.height) > (3 / 2)) {
+            return { success: false, message: "Image aspect ratio too small/large" }
+        }
     }
     try {
         const res = await s3.send(new PutObjectCommand({
@@ -102,11 +106,17 @@ export const submitNewFunStuff = async (formData: FormData) => {
             ContentType: image.type,
             ContentLength: image.size
         }));
+        const { slugifyName } = await import("@/functions/db");
+        const base = slugifyName(String(formData.get("name") || "exploration"));
+        let slug = base;
+        for (let i = 2; await redis.exists(`exploration:${slug}`); i++) slug = `${base.slice(0, 78)}-${i}`;
         logger('submitNewFunStuff', 'HSET', `${category}:${nextId}`);
         await redis.hset(`${category}:${nextId}`, {
             name: formData.get("name"),
+            slug,
             url: `https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/funstuff/${category}/${image.name}?versionID=${res.VersionId}`
-        })
+        });
+        await redis.set(`exploration:${slug}`, `${category}:${nextId}`);
     } catch (error) { 
         return { success: false, message: "Failed to upload image" }
     }

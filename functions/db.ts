@@ -69,6 +69,19 @@ export const getProjectData = async (projectKey: string) => {
 }
 
 
+export const slugifyName = (name: string) => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80) || "exploration";
+
+export const getFunStuffKeyBySlug = async (slug: string) => {
+    "use cache";
+    cacheTag("explorations");
+    if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) return { success: false as const, message: "Exploration does not exist" };
+    const key = await redis.get(`exploration:${slug}`);
+    if (typeof key === "string" && /^(photography|sketchbook|craft|interaction):\d+$/.test(key)) {
+        return { success: true as const, data: key };
+    }
+    return { success: false as const, message: "Exploration does not exist" };
+}
+
 export const getFunStuff = async () => {
     "use cache";
     cacheTag("explorations" );
@@ -96,7 +109,7 @@ export const getAllCategoryData = async (ids: string[]) => {
         if (!res.success) {
             success = false;
         }
-        return {id: id, ...res.data} as { id: string, name: string, url: string } | null;
+        return {id: id, ...res.data} as { id: string, name: string, url: string, slug?: string } | null;
     }))
     return { success: success, data: data }
 }

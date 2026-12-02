@@ -19,7 +19,9 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
     const { acceptedFiles, fileRejections, getRootProps, getInputProps } = useDropzone({
         accept: {
             'image/png': [],
-            'image/jpeg': []
+            'image/jpeg': [],
+            'image/gif': [],
+            'video/mp4': []
         },
         maxFiles: 1
     });

@@ -1,7 +1,7 @@
 import HeaderComponent from "@/components/HeaderComponent";
 import FooterComponent from "@/components/FooterComponent";
 import MessageDisplayComponent from "@/components/MessageDisplayComponent";
-import { getFunStuff } from "@/functions/db";
+import { getFunStuff, getFunStuffKeyBySlug } from "@/functions/db";
 import { ExplorationItem } from "./page-client";
 import { notFound } from "next/navigation";
 
@@ -11,8 +11,11 @@ const getData = async () => {
     return dataRes;
 }
 
-const ExplorationItemWrapper = async ({ params }: { params: Promise<{ id: string }> }) => {
-    const { id } = await params;
+const ExplorationItemWrapper = async ({ params }: { params: Promise<{ slug: string }> }) => {
+    const { slug } = await params;
+    const keyRes = await getFunStuffKeyBySlug(slug);
+    if (!keyRes.success) notFound();
+    const key = keyRes.data!;
     const dataRes = await getData();
     if (!dataRes.success) {
         return (
@@ -27,20 +30,19 @@ const ExplorationItemWrapper = async ({ params }: { params: Promise<{ id: string
     }
 
     const categories = ["photography", "interaction", "craft", "sketchbook"] as const;
-    let categoryKey: string | null = null;
-    let flat: { id: string; name: string; url: string; category: string }[] = [];
+    let flat: { slug: string; name: string; url: string; category: string }[] = [];
     for (const key of categories) {
         for (const item of dataRes.data[key] || []) {
-            if (!item?.url) continue;
-            if (item.id === id && !categoryKey) categoryKey = key;
-            flat.push({ id: item.id, name: item.name, url: item.url, category: key });
+            if (!item?.url || !item?.slug) continue;
+            flat.push({ slug: item.slug, name: item.name, url: item.url, category: key });
         }
     }
-    if (!categoryKey) notFound();
-    const index = flat.findIndex(item => item.id === id);
+    const index = flat.findIndex(item => item.slug === slug);
+    if (index === -1) notFound();
+    const label = (key: string) => key === "craft" ? "Finished Objects" : key.charAt(0).toUpperCase() + key.slice(1);
     return <ExplorationItem
         item={flat[index]}
-        categoryLabel={categoryKey.charAt(0).toUpperCase() + categoryKey.slice(1)}
+        categoryLabel={label(flat[index].category)}
         prev={index > 0 ? flat[index - 1] : null}
         next={index < flat.length - 1 ? flat[index + 1] : null}
         counter={{ current: index + 1, total: flat.length }}
