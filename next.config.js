@@ -2,7 +2,9 @@ const cspHeader = `
     default-src 'self';
     script-src 'self' 'unsafe-eval' 'unsafe-inline';
     style-src 'self' 'unsafe-inline';
-    img-src 'self' blob: data:;
+    img-src 'self' blob: data: https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com;
+    media-src 'self' blob: https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com;
+    connect-src 'self' https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com;
     font-src 'self';
     object-src 'none';
     base-uri 'self';
@@ -14,6 +16,11 @@ const cspHeader = `
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    experimental: {
+        serverActions: {
+            allowedOrigins: ["juliettekhoo.vercel.app"],
+        },
+    },
     images: {
         minimumCacheTTL: 31536000,
         remotePatterns: [
@@ -45,8 +52,24 @@ const nextConfig = {
         ]
     },
     cacheComponents: true,
-    experimental: {
-        useCache: true
+    async redirects() {
+        return [
+            {
+                source: "/projects/:path*",
+                destination: "/case-stories/:path*",
+                permanent: true,
+            },
+            {
+                source: "/fun-stuff",
+                destination: "/explorations",
+                permanent: true,
+            },
+            {
+                source: "/fun-stuff/:path*",
+                destination: "/explorations/:path*",
+                permanent: true,
+            },
+        ];
     },
     async rewrites() {
         return [

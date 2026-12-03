@@ -2,37 +2,41 @@ import type { Metadata, Viewport } from 'next'
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import './globals.css'
+import { Geist } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
     title: 'Juliette Khoo',
-    description: 'I’m a experience designer and a UX designer, currently based in Singapore. Here’s some of my work!',
+    description: 'CONTACT · EXPLORATIONS · CASE STORIES · HOME',
     keywords: 'architecture,illustration,design,portfolio',
     twitter: {
         card: 'summary_large_image',
         images: [
             {
-                url: '/images/about-me.jpg',
+                url: '/images/about-me.jpeg',
                 width: 800,
                 height: 600,
             },
         
         ],
-        title: 'Juliette Khoo - Experience designer and illustration enthusiast',
-        description: 'I’m a experience designer and a UX designer, currently based in Singapore. Here’s some of my work!',
+        title: 'Juliette Khoo - Product & experience design',
+        description: 'CONTACT · EXPLORATIONS · CASE STORIES · HOME',
     },
     openGraph: {
-        url: 'https://juliettekhoo.com/',
-        title: 'Juliette Khoo - experience designer and illustration enthusiast',
-        description: 'I’m a experience designer and a UX designer, currently based in Singapore. Here’s some of my work!',
+        url: 'https://juliettekhoo.vercel.app/',
+        title: 'Juliette Khoo - Product & experience design',
+        description: 'CONTACT · EXPLORATIONS · CASE STORIES · HOME',
         images: [
             {
-                url: '/images/about-me.jpg',
+                url: '/images/about-me.jpeg',
                 width: 800,
                 height: 600,
             },
         ],
     },
-    metadataBase: new URL("https://juliettekhoo.com/"),
+    metadataBase: new URL("https://juliettekhoo.vercel.app/"),
 }
 
 export const viewport: Viewport = {
@@ -45,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
     return (
-        <html lang="en">
+        <html lang="en" className={cn("font-sans", geist.variable)}>
             <head>
                 <link rel="preconnect" fetchPriority="high" href="juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com" crossOrigin="use-credentials" />
             </head>

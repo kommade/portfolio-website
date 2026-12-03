@@ -1,26 +1,20 @@
-import Image from "next/image"
-import { HeaderComponent } from "."
+import Image from "next/image";
+import PortfolioShell from "./PortfolioShell";
 
 const LoadingComponent = () => {
     return (
-        <main className="flex flex-col items-center justify-between overflow-x-clip">
-            <div className="w-screen relative flex flex-col">
-                <HeaderComponent/>
-                <div className="w-full min-h-[calc(100vh_-_108px)] lg:min-h-[calc(100vh_-_138px)] relative items-center justify-center mt-[40px] lg:mt-[70px] flex flex-col">
-                    <h2>
-                        Almost done...
-                    </h2>
-                    <Image
-                        className=" animate-spin"
-                        width={24}
-                        height={24}
-                        src="/icons/loading.png"
-                        alt="Loading..."
-                        priority={true}
-                    />
+        <PortfolioShell className="portfolio-loading">
+            <div className="loading-state" role="status" aria-live="polite">
+                <div className="loading-mark" aria-hidden="true">
+                    <div className="loading-chain-position">
+                        <div className="loading-chain">
+                            <Image className="loading-chain-image" src="/design/loading-chain.svg" width={418} height={27.3333} alt="" preload />
+                        </div>
+                    </div>
                 </div>
+                <h4 className="loading-title">Loading...</h4>
             </div>
-        </main>
+        </PortfolioShell>
     )
 }
 

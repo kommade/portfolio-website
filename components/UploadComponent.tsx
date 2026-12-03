@@ -9,7 +9,7 @@ import ReactSwitch from "react-switch";
 const UploadComponent = ({ type }: { type: string | undefined }) => {
     const [dropdown, setDropdown] = useState(false);
     const [submit, setSubmit] = useState(false);
-    const [category, setCategory] = useState<"Sketchbook" | "Photography" | "Craft">("Sketchbook");
+    const [category, setCategory] = useState<"Sketchbook" | "Photography" | "Craft" | "Interaction">("Sketchbook");
     const [gridEnabled, setGridEnabled] = useState(true)
     const [accessPublic, setAccessPublic] = useState(true)
     const [popUp, setPopUp] = usePopUp();
@@ -19,7 +19,9 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
     const { acceptedFiles, fileRejections, getRootProps, getInputProps } = useDropzone({
         accept: {
             'image/png': [],
-            'image/jpeg': []
+            'image/jpeg': [],
+            'image/gif': [],
+            'video/mp4': []
         },
         maxFiles: 1
     });
@@ -56,7 +58,7 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                             if (out.success) {
                                 setPopUp({ message: "Created new project!", type: "success", duration: 1000 })
                                 setTimeout(() => {
-                                    router.push(`/projects/${out.message}`);
+                                    router.push(`/case-stories/${out.message}`);
                                     setSubmit(false)
                                 }, 1000);
                             } else {
@@ -227,7 +229,7 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                             if (out.success) {
                                 setPopUp({ message: "Upload successful!", type: "success", duration: 1000 })
                                 setTimeout(() => {
-                                    router.push("/fun-stuff");
+                                    router.push("/explorations");
                                     setSubmit(false)
                                 }, 1000);
                             } else {
@@ -242,6 +244,12 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                                     Name:
                                 </label>
                                 <input className={`w-[300px] h-[42px] bg-neutral-200 pl-2 s-regular focus:ring-2`} spellCheck={false} name="name" required autoComplete="off"/>
+                            </section>
+                            <section className="flex flex-col mt-2 gap-2.5">
+                                <label className="xs-semibold text-start text-eggplant-purple">
+                                    Year:
+                                </label>
+                                <input className={`w-[300px] h-[42px] bg-neutral-200 pl-2 s-regular focus:ring-2`} spellCheck={false} name="year" inputMode="numeric" pattern="\d{4}" title="4-digit year, e.g. 2024" autoComplete="off"/>
                             </section>
                             <section className="flex flex-col mt-2 gap-2.5">
                                 <label className="xs-semibold text-start text-eggplant-purple">
@@ -276,8 +284,9 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                                             setCategory("Craft")
                                             setDropdown(false)
                                         }}>
-                                        Craft
+                                        Finished Objects
                                     </div>
+                                    <button type="button" className="w-full p-2 rounded-lg hover:bg-white text-left" onClick={() => { setDropdown(false); setCategory("Interaction"); }}>Interaction</button>
                                 </div>
                             </section>
                             <section className="flex flex-col mt-2 gap-2.5">

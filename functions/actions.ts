@@ -4,9 +4,10 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import bcrypt from 'bcryptjs';
 import jwt, { TokenExpiredError } from "jsonwebtoken";
 import { Redis } from "@upstash/redis";
-import { cookies } from "next/headers";
-import { logger } from "./db";
-import { ProjectData } from "@/components";
+import { cookies, headers } from "next/headers";
+import { createHash } from "node:crypto";
+import { logger } from "./activity";
+import type { ProjectData } from "@/lib/project-content";
 import { Resend } from "resend";
 import emailTemplate from "./emailTemplate";
 import sizeOf from "image-size";
@@ -79,18 +80,24 @@ export const getRole = async () => {
 }
 
 export const submitNewFunStuff = async (formData: FormData) => {
+    if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
+    const year = String(formData.get("year") || "").trim();
     const category = formData.get("type")!;
     const keys = await redis.keys(`${category}:*`);
-    const nextId = keys.length;
+    const nextId = keys.reduce((max, key) => Math.max(max, parseInt(key.split(":")[1] || "0", 10) + 1), 0);
     const image = formData.get('image') as File;
     const imageBuffer = await image.arrayBuffer();
-    const sizeof = sizeOf(new Uint8Array(imageBuffer));
+    const isMediaFile = /video\/|image\/gif/i.test(image.type);
     const imageBody = Buffer.from(imageBuffer);
-    if (!sizeof.width || !sizeof.height) {
-        return { success: false, message: "Unable to confirm aspect ratio of image" }
-    }
-    if ((sizeof.width / sizeof.height) < (5 / 7) || (sizeof.width / sizeof.height) > (3 / 2)) {
-        return { success: false, message: "Image aspect ratio too small/large" }
+    let sizeof: { width?: number, height?: number } = {};
+    if (!isMediaFile) {
+        sizeof = sizeOf(new Uint8Array(imageBuffer));
+        if (!sizeof.width || !sizeof.height) {
+            return { success: false, message: "Unable to confirm aspect ratio of image" }
+        }
+        if ((sizeof.width / sizeof.height) < (5 / 7) || (sizeof.width / sizeof.height) > (3 / 2)) {
+            return { success: false, message: "Image aspect ratio too small/large" }
+        }
     }
     try {
         const res = await s3.send(new PutObjectCommand({
@@ -100,11 +107,18 @@ export const submitNewFunStuff = async (formData: FormData) => {
             ContentType: image.type,
             ContentLength: image.size
         }));
+        const { slugifyName } = await import("@/functions/db");
+        const base = slugifyName(String(formData.get("name") || "exploration"));
+        let slug = base;
+        for (let i = 2; await redis.exists(`exploration:${slug}`); i++) slug = `${base.slice(0, 78)}-${i}`;
         logger('submitNewFunStuff', 'HSET', `${category}:${nextId}`);
         await redis.hset(`${category}:${nextId}`, {
             name: formData.get("name"),
+            slug,
+            ...(year ? { year } : {}),
             url: `https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/funstuff/${category}/${image.name}?versionID=${res.VersionId}`
-        })
+        });
+        await redis.set(`exploration:${slug}`, `${category}:${nextId}`);
     } catch (error) { 
         return { success: false, message: "Failed to upload image" }
     }
@@ -112,6 +126,7 @@ export const submitNewFunStuff = async (formData: FormData) => {
 };
 
 export const uploadNewProjectThumbnail = async (formData: FormData) => {
+    if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
     const id = formData.get("id") as string;
     const image = formData.get('image') as File;
     const imageBuffer = await image.arrayBuffer();
@@ -132,6 +147,7 @@ export const uploadNewProjectThumbnail = async (formData: FormData) => {
 }
 
 export const uploadNewProjectImage = async (formData: FormData) => {
+    if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
     const id = formData.get("id") as string;
     const image = formData.get('image') as File;
     const imageBuffer = await image.arrayBuffer();
@@ -151,6 +167,7 @@ export const uploadNewProjectImage = async (formData: FormData) => {
     }
 }
 export const createNewProject = async (formData: FormData) => {
+    if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
     const keys = await redis.keys("project:*");
     const nextId = keys.length;
     const projectKey = `project:${nextId}`;
@@ -222,7 +239,7 @@ export const submitContactForm = async (formData : FormData) => {
     }
     let fromEmail = "onboarding@resend.dev"
     if (process.env.NODE_ENV === "production") {
-        fromEmail = "hi@juliettekhoo.com"
+        fromEmail = "hi.juliette@alldigitalfuture.com"
     }
     try {
         await resend.emails.send({
@@ -282,3 +299,29 @@ export const prefetchImagesForURL = async (href: string) => {
         images,
     }
 }
+
+// The magic-key field accepts member and administrator passwords.
+export const loginWithMagicKey = async (formData: FormData) => {
+    const password = formData.get("password");
+    if (typeof password !== "string" || !password || password.length > 256) {
+        return { success: false, message: "Please enter your magic key." };
+    }
+    const requestHeaders = await headers();
+    const address = requestHeaders.get("x-vercel-forwarded-for") || requestHeaders.get("x-forwarded-for") || "local";
+    const bucket = createHash("sha256").update(address.split(",")[0].trim()).digest("hex");
+    const attemptKey = `magic-key-attempts:${bucket}`;
+    const attempts = await redis.incr(attemptKey);
+    if (attempts === 1) await redis.expire(attemptKey, 900);
+    if (attempts > 10) return { success: false, message: "Too many attempts. Please try again in 15 minutes." };
+    const users = await redis.lrange<string>("users", 0, -1);
+    for (const username of users) {
+        const user = await redis.hgetall<User>(username);
+        if ((user?.role !== "member" && user?.role !== "admin") || typeof user.hash !== "string") continue;
+        if (!(await bcrypt.compare(password, user.hash))) continue;
+        const token = jwt.sign({ userId: username, role: user.role }, process.env.SECRET_KEY as string, { expiresIn: "1h" });
+        (await cookies()).set("token", token, { maxAge: 3600, httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/" });
+        await redis.del(attemptKey);
+        return { success: true };
+    }
+    return { success: false, message: "That key didn’t work. Please try again." };
+};

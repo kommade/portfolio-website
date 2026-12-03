@@ -1,9 +1,9 @@
 'use client';
 
-import { changeProjectDesc, changeProjectThumbnail} from "@/functions/db";
+import { changeProjectDesc, changeProjectThumbnail} from "@/functions/legacy-editor-actions";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from "@/components/ui/link";
-import { DeleteWarningComponent, MessageDisplayComponent, PopUpComponent, usePopUp } from ".";
+import { DeleteWarningComponent, MessageDisplayComponent, PopUpComponent, usePopUp } from "./index";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import SubmitFileConfirmationComponent from "./SubmitFileConfirmationComponent";
@@ -15,6 +15,7 @@ export interface ProjectThumbnailData {
     image: string;
     year: string;
     id: string;
+    date_created?: string;
     [key: string]: unknown;
 }
 
@@ -115,7 +116,7 @@ const GridComponents = ({ keys, response, max, showTitle = true, editMode = fals
         }
         return (
             <Link
-                href={`/projects/${data.id}`}
+                href={`/case-stories/${data.id}`}
                 rel="noopener noreferrer"
                 className={`animate-hidden left bg-white relative overflow-hidden shadow-sm ${span.row === 2 ? 'grid-long' : span.col === 2 ? 'grid-wide' : 'aspect-square'} ${editMode ? " cursor-default" : ""}`}
                 onClick={(e) => {
@@ -223,7 +224,7 @@ const GridComponents = ({ keys, response, max, showTitle = true, editMode = fals
         if (successes.every((s) => s)) {
             setPopUp({ message: "Changes saved successfully", type: "success", duration: 1000 });
             setTimeout(() => {
-                router.push("/projects");
+                router.push("/case-stories");
             }, 1000);
         } else {
             setPopUp({ message: "Error saving changes", type: "warning", duration: 1000 });
