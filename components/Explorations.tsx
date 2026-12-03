@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import type { FunStuffData } from "@/app/explorations/page-client";
 import PortfolioShell from "./PortfolioShell";
-import FullScreenImageComponent from "./FullScreenImageComponent";
+import FullScreenImageComponent, { type LightboxItem } from "./FullScreenImageComponent";
 
 export type GalleryImage = { url: string; name: string; id: string; slug?: string };
 
@@ -18,8 +18,8 @@ const categories: { key: CategoryKey; label: string }[] = [
 ];
 
 export default function Explorations({ data }: { data: FunStuffData }) {
-    const [category, setCategory] = useState<CategoryKey>("photography");
-    const [filtersOpen, setFiltersOpen] = useState(false);
+    const [category, setCategory] = useState<CategoryKey>(() => (categories.find(({ key }) => (data[key]?.length ?? 0) > 0))?.key ?? "photography");
+    const [filtersOpen, setFiltersOpen] = useState(true);
     const [viewer, setViewer] = useState<number | null>(null);
 
     const images = useMemo(() => (data[category] || []).filter((item): item is GalleryImage => !!item?.url), [data, category]);
@@ -56,7 +56,7 @@ export default function Explorations({ data }: { data: FunStuffData }) {
                     return <button className="exploration-tile" key={item.id} onClick={() => setViewer(index)} aria-label={`View ${item.name}`}>{media}</button>;
                 })}
             </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>}
-            {viewer !== null && <FullScreenImageComponent images={images.map(item => item.url)} index={viewer} close={() => setViewer(null)} />}
+            {viewer !== null && <FullScreenImageComponent items={images.map(item => ({ url: item.url, name: item.name })) as LightboxItem[]} index={viewer} close={() => setViewer(null)} />}
         </div>
     </PortfolioShell>;
 }
