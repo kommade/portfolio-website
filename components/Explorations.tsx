@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import type { FunStuffData } from "@/app/explorations/page-client";
 import PortfolioShell from "./PortfolioShell";
 import FullScreenImageComponent from "./FullScreenImageComponent";
@@ -18,14 +17,14 @@ const categories: { key: CategoryKey; label: string }[] = [
     { key: "sketchbook", label: "Sketchbook" },
 ];
 
-export default function Explorations({ data, admin }: { data: FunStuffData; admin: boolean }) {
+export default function Explorations({ data }: { data: FunStuffData }) {
     const [category, setCategory] = useState<CategoryKey>("photography");
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [viewer, setViewer] = useState<number | null>(null);
 
     const images = useMemo(() => (data[category] || []).filter((item): item is GalleryImage => !!item?.url), [data, category]);
 
-    return <PortfolioShell tools={admin && <Link className="m-regular" href="/explorations?edit=true">Edit explorations</Link>}>
+    return <PortfolioShell>
         <div className="exploration-layout">
             <div className="exploration-header">
                 <h2 className="portfolio-title exploration-heading">Explorations</h2>
