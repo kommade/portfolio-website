@@ -46,6 +46,7 @@ const ExplorationItemWrapper = async ({ params }: { params: Promise<{ slug: stri
         categoryLabel={label(flat[index].category)}
         prev={index > 0 ? flat[index - 1] : null}
         next={index < flat.length - 1 ? flat[index + 1] : null}
+        counter={{ current: index + 1, total: flat.length }}
     />;
 }
 
