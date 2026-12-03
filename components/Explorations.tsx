@@ -35,8 +35,8 @@ export default function Explorations({ data }: { data: FunStuffData }) {
                     aria-label="Toggle category filters"
                     onClick={() => setFiltersOpen(open => !open)}
                 >
-                    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M2 5h16M4.5 10h11M7 15h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                    <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+                        <path d="M0 1h14M2.5 5h9M5 9h4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
                     </svg>
                 </button>
             </div>
