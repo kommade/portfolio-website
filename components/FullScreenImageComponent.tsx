@@ -1,12 +1,16 @@
 import Image from "next/image"
 import React from 'react'
 
-export type LightboxItem = { url: string; name: string };
+export type LightboxItem = {
+    url: string;
+    name: string;
+    category?: string;
+    desc?: string;
+    tools?: string;
+};
 
-// Explorations lightbox — full-screen vertical viewer per Figma node 1199-818:
-// light warm background, snap-scrolled items with italic caption underneath,
-// close at top right, and a right-hand rail with up/down arrows and a
-// Gascogne current/total counter.
+// Explorations lightbox — full-screen vertical viewer per Figma nodes 1199-818 (photography)
+// and 1446-561 (non-photography, with the About / Made With column beside the media).
 const FullScreenImageComponent =
     ({ items, index, close }:
         {
@@ -56,16 +60,33 @@ const FullScreenImageComponent =
                     <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
                 </button>
                 <div className="lightbox-scroll" ref={scrollRef}>
-                    {items.map((item, i) => (
-                        <div className="lightbox-slide" key={`${item.url}-${i}`} data-index={i}>
-                            <div className="lightbox-media">
-                                {/\.mp4$/i.test(item.url)
-                                    ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
-                                    : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" className="lightbox-image" priority={Math.abs(i - index) <= 1} unoptimized={/\.gif$/i.test(item.url)} onContextMenu={(e) => e.preventDefault()} />}
+                    {items.map((item, i) => {
+                        const showContext = item.category !== "photography" && !!(item.desc || item.tools);
+                        return (
+                            <div className="lightbox-slide" key={`${item.url}-${i}`} data-index={i}>
+                                <div className={`lightbox-slide-body${showContext ? " has-context" : ""}`}>
+                                    <div className="lightbox-media-col">
+                                        <div className="lightbox-media">
+                                            {/\.mp4$/i.test(item.url)
+                                                ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
+                                                : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" className="lightbox-image" priority={Math.abs(i - index) <= 1} unoptimized={/\.gif$/i.test(item.url)} onContextMenu={(e) => e.preventDefault()} />}
+                                        </div>
+                                        {item.name && <p className="lightbox-caption">{item.name}</p>}
+                                    </div>
+                                    {showContext && <aside className="lightbox-context">
+                                        {item.desc && <>
+                                            <h4>About</h4>
+                                            <p>{item.desc}</p>
+                                        </>}
+                                        {item.tools && <>
+                                            <h4>Made With</h4>
+                                            <p>{item.tools}</p>
+                                        </>}
+                                    </aside>}
+                                </div>
                             </div>
-                            {item.name && <p className="lightbox-caption">{item.name}</p>}
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
                 <nav className="lightbox-nav" aria-label="Item navigation">
                     <button aria-label="Previous item" disabled={!settled || current === 0} onClick={() => go(current - 1)}>
