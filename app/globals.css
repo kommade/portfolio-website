@@ -611,7 +611,7 @@ input[type=number] {
 .lightbox { position: fixed; inset: 0; z-index: 3000; background: var(--paper, #f7f6f3); color: var(--color-monsoon-900); }
 .lightbox-close { position: fixed; right: 20px; top: 20px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--color-monsoon-900); }
 .lightbox-close:hover { color: var(--color-jacksons-purple-500); }
-.lightbox-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.lightbox-scroll { height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }
 .lightbox-scroll::-webkit-scrollbar { display: none; }
 .lightbox-slide { height: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; }
 .lightbox-slide-body { display: flex; align-items: center; justify-content: center; gap: 48px; width: 100%; height: 100%; padding: 0 104px 0 0; }

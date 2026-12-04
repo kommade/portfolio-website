@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { FunStuffData } from "@/app/explorations/page-client";
 import PortfolioShell from "./PortfolioShell";
 import FullScreenImageComponent, { type LightboxItem } from "./FullScreenImageComponent";
+import { AdminIcon } from "./AdminControls";
 
 export type GalleryImage = { url: string; name: string; id: string; slug?: string; year?: string; desc?: string; tools?: string };
 
@@ -17,7 +19,7 @@ const categories: { key: CategoryKey; label: string }[] = [
     { key: "sketchbook", label: "Sketchbook" },
 ];
 
-export default function Explorations({ data }: { data: FunStuffData }) {
+export default function Explorations({ data, admin }: { data: FunStuffData; admin: boolean }) {
     const [category, setCategory] = useState<CategoryKey>(() => (categories.find(({ key }) => (data[key]?.length ?? 0) > 0))?.key ?? "photography");
     const [filtersOpen, setFiltersOpen] = useState(true);
     const [viewer, setViewer] = useState<number | null>(null);
@@ -26,6 +28,10 @@ export default function Explorations({ data }: { data: FunStuffData }) {
 
     return <PortfolioShell>
         <div className="exploration-layout">
+            {admin && <div className="case-admin-toolbar exploration-admin-toolbar">
+                <Link className="l-regular admin-button admin-primary" href="/new?type=funstuff">New Exploration<AdminIcon name="new-page" /></Link>
+                <Link className="l-regular admin-button" href="/explorations?edit=true">Edit<AdminIcon name="edit" /></Link>
+            </div>}
             <div className="exploration-header">
                 <h2 className="portfolio-title exploration-heading">Explorations</h2>
                 <button

@@ -26,6 +26,12 @@ const FullScreenImageComponent =
         closeRef.current = close;
 
         React.useEffect(() => {
+            const overflow = document.body.style.overflow;
+            document.body.style.overflow = "hidden";
+            return () => { document.body.style.overflow = overflow; };
+        }, []);
+
+        React.useEffect(() => {
             const element = scrollRef.current;
             if (!element) return;
             const target = element.children[index] as HTMLElement | undefined;
