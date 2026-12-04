@@ -47,7 +47,7 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next, counter }: {
                                 ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
                                 : item.category === "interaction" && !/\.(jpe?g|png|gif|webp|avif)$/i.test(item.url)
                                     ? <iframe src={item.url} title={item.name} allowFullScreen />
-                                    : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" priority unoptimized={/\.gif$/i.test(item.url)} className="exploration-viewer-image" />}
+                                    : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" priority unoptimized={/\.gif(\?|$)/i.test(item.url)} className="exploration-viewer-image" />}
                             <button className="exploration-item-fullscreen s-regular" onClick={() => {
                                 const stage = stageRef.current;
                                 if (!stage) return;

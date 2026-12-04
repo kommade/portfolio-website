@@ -36,14 +36,14 @@ const LoginComponent = ( { redirect } : { redirect : string | undefined } ) => {
                         Username:
                     </label>
                     <input className={`w-[300px] h-[42px] bg-neutral-light-grey pl-2 s-regular focus:ring-2 focus:border-none ${response.username ? "border-b-2 border-red-600" : ""}`} spellCheck={false} name="username" autoComplete="off"/>
-                    <p className="xs-regular text-red-600">{response.username ? output : ""}</p>
+                    <p className="s-regular text-brick-500">{response.username ? output : ""}</p>
                 </section>
                 <section className="flex flex-col mt-2 gap-2.5">
                     <label className="text-start text-eggplant-purple xs-semibold">
                         Password:
                     </label>
                     <input className={`w-[300px] h-[42px] bg-neutral-light-grey pl-2 s-regular focus:ring-2 focus:border-none ${response.password ? "border-b-2 border-red-600" : ""}`} name="password" type="password" autoComplete="off"/>
-                    <p className="xs-regular text-red-600">{response.password ? output : ""}</p>
+                    <p className="s-regular text-brick-500">{response.password ? output : ""}</p>
                 </section>
             </div>
             <input className="m-2 w-[300px] h-[54px] bg-eggplant-purple rounded-xl px-6 py-1 hover:cursor-pointer s-light text-white text-center active:bg-orange-50 active:border border-eggplant-purple active:text-eggplant-purple" type="submit" value="Login" />

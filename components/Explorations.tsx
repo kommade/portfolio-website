@@ -61,9 +61,9 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
             </nav>}
             {images.length ? <div className="exploration-masonry" id="exploration-gallery" aria-label={categories.find(item => item.key === category)?.label}>
                 {images.map((item, index) => {
-                    const media = /\.mp4$/i.test(item.url)
+                    const media = /\.(mp4|webm)(\?|$)/i.test(item.url)
                         ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
-                        : <Image className="exploration-media" src={item.url} alt={item.name} width={840} height={1120} sizes="(max-width:1024px) 92vw, 419px" priority={index < 3} style={{ width: "100%", height: "auto" }} unoptimized={/\.gif$/i.test(item.url)} />;
+                        : <Image className="exploration-media" src={item.url} alt={item.name} width={840} height={1120} sizes="(max-width:1024px) 92vw, 419px" priority={index < 3} style={{ width: "100%", height: "auto" }} unoptimized={/\.gif(\?|$)/i.test(item.url)} />;
                     return <button className="exploration-tile" key={item.id} onClick={() => setViewer(index)} aria-label={`View ${item.name}`}>{media}</button>;
                 })}
             </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>}

@@ -27,7 +27,7 @@ export default function Contact() {
                         <label className="l-regular">Name<input className="l-regular" name="name" autoComplete="name" required maxLength={200} /></label>
                         <label className="l-regular">Email Address<input className="l-regular" name="email" type="email" autoComplete="email" required maxLength={320} /></label>
                         <label className="l-regular">Message<textarea className="l-regular" name="message" required maxLength={10000} /></label>
-                        {error && <p className="form-error xs-regular" role="alert">{error}</p>}
+                        {error && <p className="form-error s-regular" role="alert">{error}</p>}
                         <button className="l-regular design-button" disabled={pending} type="submit">{pending ? "Sending…" : "Send Message"}<DesignIcon name="send" /></button>
                     </form>}
             </div>

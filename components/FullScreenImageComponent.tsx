@@ -74,9 +74,9 @@ const FullScreenImageComponent =
                                 <div className={`lightbox-slide-body${showContext ? " has-context" : ""}`}>
                                     <div className="lightbox-media-col">
                                         <div className="lightbox-media">
-                                            {/\.mp4$/i.test(item.url)
+                                            {/\.(mp4|webm)(\?|$)/i.test(item.url)
                                                 ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
-                                                : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" className="lightbox-image" priority={Math.abs(i - index) <= 1} unoptimized={/\.gif$/i.test(item.url)} onContextMenu={(e) => e.preventDefault()} />}
+                                                : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" className="lightbox-image" priority={Math.abs(i - index) <= 1} unoptimized={/\.gif(\?|$)/i.test(item.url)} onContextMenu={(e) => e.preventDefault()} />}
                                         </div>
                                         {item.name && <p className="lightbox-caption">{item.name}{item.year ? ` — ${item.year}` : ""}</p>}
                                     </div>

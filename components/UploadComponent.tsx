@@ -204,7 +204,7 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                                     />
                                 </div>
                             </section>
-                            <p className="mb-2 h-[10px] text-red-600 xs-regular">{fileRejections.length > 0 ? fileRejections.at(-1)!.errors.at(0)!.message : ""}</p>
+                            <p className="mb-2 h-[10px] text-brick-500 s-regular">{fileRejections.length > 0 ? fileRejections.at(-1)!.errors.at(0)!.message : ""}</p>
                         </div>
                         <input className={`w-[400px] h-[54px] bg-eggplant-purple rounded-xl px-6 py-1 hover:cursor-pointer text-center s-light active:bg-orange-50 active:border active:border-eggplant-purple active:text-eggplant-purple ${submit ? "bg-orange-50 border border-eggplant-purple text-eggplant-purple" : "text-white"}`} type="submit" value="Upload" disabled={submit}/>
                     </form>
@@ -297,7 +297,7 @@ const UploadComponent = ({ type }: { type: string | undefined }) => {
                                     <input {...getInputProps()}/>
                                     <p className="s-regular">{ acceptedFiles.length > 0 ? acceptedFiles.at(0)!.name : "Drop file here or click to upload..." }</p>
                                 </div>  
-                                <p className="h-[10px] m-2 text-red-600 xs-regular">{fileRejections.length > 0 ? fileRejections.at(-1)!.errors.at(0)!.message : ""}</p>
+                                <p className="h-[10px] m-2 text-brick-500 s-regular">{fileRejections.length > 0 ? fileRejections.at(-1)!.errors.at(0)!.message : ""}</p>
                             </section>
                         </div>
                         <input className={`m-2 w-[300px] h-[54px] bg-eggplant-purple rounded-xl px-6 py-1 hover:cursor-pointer text-center s-light active:bg-orange-50 active:border active:border-eggplant-purple active:text-eggplant-purple ${submit ? "bg-orange-50 border border-eggplant-purple text-eggplant-purple" : "text-white"}`} type="submit" value="Upload" disabled={submit}/>

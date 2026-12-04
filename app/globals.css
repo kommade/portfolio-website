@@ -616,10 +616,10 @@ input[type=number] {
 .exploration-filter-glyph { opacity: 0; transform: scale(.72) rotate(-18deg); transform-box: fill-box; transform-origin: center; transition: opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
 .exploration-filter-glyph.is-active { opacity: 1; transform: scale(1) rotate(0deg); }
 .exploration-filter-glyph { pointer-events: none; }
-.exploration-filter-button:hover { border-color: #978ddf; color: var(--color-jacksons-purple-500); }
-.exploration-filter-button[aria-expanded="true"] { border-color: transparent; background: var(--color-jacksons-purple-50); color: var(--color-jacksons-purple-500); }
-.exploration-filter-tags { display: flex; flex-wrap: wrap; gap: 0; margin: 16px 48px 0; }
-.exploration-filter-tag { position: relative; width: 213px; max-width: 100%; height: 61px; display: grid; place-items: center; background: none; border: 0; text-align: center; font-size: 20px; font-weight: 500; color: #8a8590; cursor: pointer; transition: color .2s; }
+.exploration-filter-button:hover { border-color: #978ddf; color: #978ddf; }
+.exploration-filter-button[aria-expanded="true"] { border-color: transparent; background: #f4f4ff; color: #978ddf; }
+.exploration-filter-tags { display: flex; flex-wrap: wrap; gap: 0; margin: 24px 48px 0; padding-bottom: 16px; }
+.exploration-filter-tag { position: relative; width: 213px; max-width: 100%; height: 61px; display: grid; place-items: center; background: none; border: 0; text-align: center; font-family: "Helvetica Neue", sans-serif; font-size: 20px; font-weight: 500; line-height: 1.45; letter-spacing: -0.4px; color: #8a8590; cursor: pointer; transition: color .2s; }
 .exploration-filter-tag:hover { color: #944f9b; }
 .exploration-filter-tag.is-selected { height: 56px; align-self: center; color: #742e7b; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='56' viewBox='0 0 190 56' preserveAspectRatio='none'%3E%3Cpath d='M188.334 0L183.952 9L188.979 18.5L183.952 30.5L190 40.5L183.196 56H1.66625L6.04782 47L1.02101 37.5L6.04782 25.5L0 15.5L6.8038 0H188.334Z' fill='%23F4F4FF'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 11px 0; background-size: 190px 56px; }
 .exploration-masonry { columns: 3; column-gap: 12px; margin: 64px 48px 52px; }
@@ -663,7 +663,7 @@ input[type=number] {
     .lightbox-context { display: none; }
 }
 .exploration-media { display: block; width: 100%; height: auto; }
-.exploration-empty { margin: 0 48px 52px; padding: 32px; background: var(--color-sage-green-100); border-radius: 16px; }
+.exploration-empty { margin: 64px 48px 52px; padding: 32px; background: var(--color-sage-green-100); border-radius: 16px; }
 /* Detail viewer */
 .exploration-viewer { position: relative; display: flex; flex-direction: column; min-height: calc(100svh - 160px); background: var(--paper); }
 .exploration-viewer-close { position: absolute; right: 20px; top: 20px; z-index: 5; width: 28px; height: 28px; display: grid; place-items: center; background: none; border: 0; color: var(--color-monsoon-900); cursor: pointer; }
@@ -692,7 +692,6 @@ input[type=number] {
 .exploration-item-fullscreen:hover { color: var(--color-jacksons-purple-500); }
 .exploration-item-stage:fullscreen { border-radius: 0; background: #000; }
 .exploration-item-stage:fullscreen img,.exploration-item-stage:fullscreen video { object-fit: contain; }
-.exploration-empty { padding: 32px; background: var(--color-sage-green-100); border-radius: 16px; }
 .exploration-editor { display: flex; flex-direction: column; gap: 32px; margin: 0 40px 52px; }
 .exploration-editor-hint { color: var(--color-monsoon-900); }
 .exploration-editor-group h3 { margin-bottom: 12px; }
@@ -924,7 +923,7 @@ input[type=number] {
     .exploration-filter-tag { width: auto; flex: 1 1 40%; font-size: 18px; }
     .exploration-masonry { columns: 1; margin: 24px 12px 40px; }
     .exploration-tile { border-radius: 0; margin-bottom: 12px; }
-    .exploration-empty { margin: 0 12px 40px; }
+    .exploration-empty { margin: 64px 12px 40px; }
     .exploration-viewer-main { flex-direction: column; align-items: stretch; padding: 72px 12px 32px; gap: 16px; }
     .exploration-viewer-nav { position: static; transform: none; flex-direction: row; justify-content: center; padding-bottom: 24px; }
     .story-title { font-size: 36px; }

@@ -30,7 +30,7 @@ export default function MagicKeyForm({ redirect = "/case-stories", admin = false
             <input className="l-regular" name="password" type="password" autoComplete="current-password" aria-label={admin ? "Password" : "Magic key"} placeholder={admin ? "Password" : "Enter magic key here…"} required maxLength={256} />
             <button className="l-regular design-button" aria-label="Unlock case stories" type="submit" disabled={pending}><DesignIcon name="arrow" /></button>
         </div>
-        {error && <p className="form-error xs-regular" role="alert">{error}</p>}
+        {error && <p className="form-error s-regular" role="alert">{error}</p>}
         {admin && <Link className="m-regular" href="/login">Use a magic key instead</Link>}
     </form>;
 }
