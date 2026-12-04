@@ -7,7 +7,6 @@ import { ArrowRight, ExternalLink, Lock, MailCheck, SendHorizontal } from "lucid
 import type { ReactNode } from "react";
 import { portfolioNavigation as navigation, PortfolioNavigation } from "./HeaderComponent";
 import ScrollComponent from "./ScrollComponent";
-import { getRole } from "@/functions/actions";
 
 export function DesignIcon({ name }: { name: "arrow" | "send" | "sent" | "external" | "lock" }) {
     const icons = {
@@ -29,14 +28,11 @@ export function DesignChip({ children, colour = "sage" }: { children: ReactNode;
 export default function PortfolioShell({ children, title, mutedTitle = false, className = "", tools }: {
     children: ReactNode; title?: string; mutedTitle?: boolean; className?: string; tools?: ReactNode;
 }) {
-    const [admin, setAdmin] = useState(false);
-    useEffect(() => { getRole().then(role => setAdmin(role === "admin")).catch(() => {}); }, []);
     return <div className={`portfolio ${className}`}>
         <div className="portfolio-frame">
             <a className="l-regular skip-link" href="#page-content">Skip to content</a>
             <header className="portfolio-header">
                 <PortfolioNavigation />
-                {admin && <Link className="portfolio-edit-link s-regular" href="/explorations?edit=true">Edit</Link>}
                 <div className="portfolio-page-cap" aria-hidden="true" />
             </header>
             <main id="page-content" className="portfolio-content">

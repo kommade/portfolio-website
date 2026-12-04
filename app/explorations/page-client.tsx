@@ -15,5 +15,5 @@ export interface FunStuffData {
 export const FunStuff = ({ data, role }: { data: FunStuffData, role: "none" | "member" | "admin" | "expired" }) => {
     const searchParams = useSearchParams();
     if (role === "admin" && searchParams.get("edit") === "true") return <ExplorationsEditor data={data} />;
-    return <Explorations data={data} />;
+    return <Explorations data={data} admin={role === "admin"} />;
 };

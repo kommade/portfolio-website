@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { FunStuffData } from "@/app/explorations/page-client";
 import PortfolioShell from "./PortfolioShell";
-import FullScreenImageComponent from "./FullScreenImageComponent";
+import FullScreenImageComponent, { type LightboxItem } from "./FullScreenImageComponent";
+import { AdminIcon } from "./AdminControls";
 
-export type GalleryImage = { url: string; name: string; id: string; slug?: string };
+export type GalleryImage = { url: string; name: string; id: string; slug?: string; year?: string; desc?: string; tools?: string };
 
 type CategoryKey = "photography" | "interaction" | "craft" | "sketchbook";
 
@@ -17,15 +19,19 @@ const categories: { key: CategoryKey; label: string }[] = [
     { key: "sketchbook", label: "Sketchbook" },
 ];
 
-export default function Explorations({ data }: { data: FunStuffData }) {
-    const [category, setCategory] = useState<CategoryKey>("photography");
-    const [filtersOpen, setFiltersOpen] = useState(false);
+export default function Explorations({ data, admin }: { data: FunStuffData; admin: boolean }) {
+    const [category, setCategory] = useState<CategoryKey>(() => (categories.find(({ key }) => (data[key]?.length ?? 0) > 0))?.key ?? "photography");
+    const [filtersOpen, setFiltersOpen] = useState(true);
     const [viewer, setViewer] = useState<number | null>(null);
 
     const images = useMemo(() => (data[category] || []).filter((item): item is GalleryImage => !!item?.url), [data, category]);
 
     return <PortfolioShell>
         <div className="exploration-layout">
+            {admin && <div className="case-admin-toolbar exploration-admin-toolbar">
+                <Link className="l-regular admin-button admin-primary" href="/new?type=funstuff">New Exploration<AdminIcon name="new-page" /></Link>
+                <Link className="l-regular admin-button" href="/explorations?edit=true">Edit<AdminIcon name="edit" /></Link>
+            </div>}
             <div className="exploration-header">
                 <h2 className="portfolio-title exploration-heading">Explorations</h2>
                 <button
@@ -35,8 +41,13 @@ export default function Explorations({ data }: { data: FunStuffData }) {
                     aria-label="Toggle category filters"
                     onClick={() => setFiltersOpen(open => !open)}
                 >
-                    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M2 5h16M4.5 10h11M7 15h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                    <svg className="exploration-filter-icon" width="14" height="10" viewBox="0 0 14 10" aria-hidden="true" focusable="false">
+                        <g className={`exploration-filter-glyph exploration-filter-arrow${filtersOpen ? "" : " is-active"}`}>
+                            <path d="M0 5h11.5M7.5 1l4.5 4-4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                        </g>
+                        <g className={`exploration-filter-glyph exploration-filter-lines${filtersOpen ? " is-active" : ""}`}>
+                            <path d="M0 1h14M2.5 5h9M5 9h4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                        </g>
                     </svg>
                 </button>
             </div>
@@ -56,7 +67,7 @@ export default function Explorations({ data }: { data: FunStuffData }) {
                     return <button className="exploration-tile" key={item.id} onClick={() => setViewer(index)} aria-label={`View ${item.name}`}>{media}</button>;
                 })}
             </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>}
-            {viewer !== null && <FullScreenImageComponent images={images.map(item => item.url)} index={viewer} close={() => setViewer(null)} />}
+            {viewer !== null && <FullScreenImageComponent items={images.map(item => ({ url: item.url, name: item.name, year: item.year, category, desc: item.desc, tools: item.tools })) as LightboxItem[]} index={viewer} close={() => setViewer(null)} />}
         </div>
     </PortfolioShell>;
 }

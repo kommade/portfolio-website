@@ -13,7 +13,7 @@ export default function StoryVideo({ block }: { block: Extract<StoryBlock, { typ
         <a className="l-regular" href={block.url}>Open video</a>
     </div>;
 
-    return <video className="l-regular story-video" src={block.url} poster={block.poster || undefined} controls playsInline preload="metadata" aria-label={block.title || "Project video"} crossOrigin="anonymous">
+    return <video className="l-regular story-video" src={block.url} poster={block.poster || undefined} controls playsInline preload="metadata" aria-label={block.title || "Project video"}>
         {block.subtitles && <track kind="captions" src={block.subtitles} srcLang="en" label="English" default />}
         Your browser cannot play this video. <a className="l-regular" href={block.url}>Download the video</a>.
     </video>;

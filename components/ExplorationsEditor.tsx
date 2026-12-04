@@ -84,7 +84,7 @@ export default function ExplorationsEditor({ data }: { data: FunStuffData }) {
                                     >Save details</button>
                                 </div>
                                 : <button className="exploration-editor-toggle s-regular" onClick={() => setExpanded(item.id)} disabled={busy}>Details…</button>}
-                            <a className="exploration-editor-link s-regular" href={`/explorations/${item.slug || ""}`} target="_blank" rel="noopener noreferrer">View</a>
+                            {/* View link disabled while /explorations/[slug] is commented out */}
                             <button className="exploration-editor-delete s-regular" onClick={() => handleDelete(item.id, item.name)} disabled={busy}>Delete</button>
                         </li>)}
                     </ul>
