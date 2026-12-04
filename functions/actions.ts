@@ -274,25 +274,58 @@ export const prefetchImagesForURL = async (href: string) => {
         return { ok: false, images: [] };
     }
 
-    const images = [];
+    const images: { srcset: string | null, sizes: string | null, src: string, alt: string | null, loading: string | null, type?: string }[] = [];
 
-    const url = `${schema}://${host}/${href}`;
-        const response = await fetch(url);
+    const cleanHref = href.startsWith("/") ? href : `/${href}`;
+    // Only portfolio content pages may be prefetched.
+    if (!/^\/(case-stories|explorations)(\/|$)/.test(cleanHref)) {
+        return { ok: false, images: [] };
+    }
+    const url = `${schema}://${host}${cleanHref}`;
+    // Render the target page as an internal member so media is present even when the
+    // visitor has not signed in yet; only media URLs are returned, never page content.
+    const internalToken = jwt.sign({ userId: "prefetch", role: "member" }, process.env.SECRET_KEY as string, { expiresIn: "2m" });
+    const response = await fetch(url, { headers: { cookie: `token=${internalToken}` }, cache: "no-store" });
     if (!response.ok) {
-            return { ok: false, images: [] };
-        }
-        const body = await response.text();
-        const { document } = parseHTML(body);
-        const imgs = Array.from(document.querySelectorAll("main img"))
-            .map((img) => ({
-                srcset: img.getAttribute("srcset") || img.getAttribute("srcSet"), // Linkedom is case-sensitive
-                sizes: img.getAttribute("sizes"),
-                src: img.getAttribute("src"),
-                alt: img.getAttribute("alt"),
-                loading: img.getAttribute("loading"),
-            }))
-            .filter((img) => img.src);
-        images.push(...imgs);
+        return { ok: false, images: [] };
+    }
+    const body = await response.text();
+    const { document } = parseHTML(body);
+    const imgs = Array.from(document.querySelectorAll("main img"))
+        .map((img) => ({
+            srcset: img.getAttribute("srcset") || img.getAttribute("srcSet"), // Linkedom is case-sensitive
+            sizes: img.getAttribute("sizes"),
+            src: img.getAttribute("src") as string,
+            alt: img.getAttribute("alt"),
+            loading: img.getAttribute("loading"),
+        }))
+        .filter((img) => img.src);
+    images.push(...imgs);
+
+    const videos = Array.from(document.querySelectorAll("main video[src]"))
+        .map((video) => ({
+            src: video.getAttribute("src") as string,
+            srcset: null,
+            sizes: null,
+            alt: video.getAttribute("aria-label"),
+            loading: null,
+            type: "video",
+        }))
+        .filter((video) => video.src);
+    images.push(...videos);
+
+    // Videos render client-side after hydration; their placeholder anchors carry the URL.
+    const placeholderVideos = Array.from(document.querySelectorAll("main .story-video-placeholder a[href]"))
+        .map((anchor) => ({
+            src: anchor.getAttribute("href") as string,
+            srcset: null,
+            sizes: null,
+            alt: null,
+            loading: null,
+            type: "video",
+        }))
+        .filter((video) => video.src);
+    images.push(...placeholderVideos);
 
     return {
         ok: true,

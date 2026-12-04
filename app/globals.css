@@ -592,8 +592,10 @@ input[type=number] {
 .key-form label { display: grid; gap: 4px; }
 .exploration-header { display: flex; align-items: center; gap: 16px; }
 .exploration-header .portfolio-title { margin: 0 0 0 48px; }
-.exploration-filter-button { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border: 1px solid var(--color-monsoon-300, var(--color-monsoon-900)); border-radius: 50%; background: transparent; color: var(--color-monsoon-900); cursor: pointer; transition: border-color .2s, color .2s; }
-.exploration-filter-button svg { width: 14px; height: 10px; }
+.exploration-filter-button { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border: 1px solid var(--color-monsoon-300, var(--color-monsoon-900)); border-radius: 50%; background: transparent; color: var(--color-monsoon-900); cursor: pointer; transition: border-color .25s ease, background-color .25s ease, color .25s ease; }
+.exploration-filter-icon { width: 14px; height: 10px; overflow: visible; }
+.exploration-filter-glyph { opacity: 0; transform: scale(.72) rotate(-18deg); transform-box: fill-box; transform-origin: center; transition: opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+.exploration-filter-glyph.is-active { opacity: 1; transform: scale(1) rotate(0deg); }
 .exploration-filter-button:hover { border-color: #978ddf; color: var(--color-jacksons-purple-500); }
 .exploration-filter-button[aria-expanded="true"] { border-color: transparent; background: var(--color-jacksons-purple-50); color: var(--color-jacksons-purple-500); }
 .exploration-filter-tags { display: flex; flex-wrap: wrap; gap: 0; margin: 16px 48px 0; }

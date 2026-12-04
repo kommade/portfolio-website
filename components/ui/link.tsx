@@ -13,6 +13,7 @@ type PrefetchImage = {
     src: string;
     alt: string;
     loading: string;
+    type?: string;
 };
 
 function sleep(ms: number) {
@@ -125,15 +126,27 @@ const Link: typeof NextLink = (({ children, ...props }) => {
 }) as typeof NextLink;
 
 function prefetchImage(image: PrefetchImage) {
-    if (image.loading === "lazy" || seen.has(image.srcset)) {
+    if (seen.has(image.srcset || image.src)) {
         return;
+    }
+    seen.add(image.srcset || image.src);
+    // Videos: warm the browser cache with a hidden preloading video element.
+    if (image.type === "video") {
+        const video = document.createElement("video");
+        video.preload = "metadata";
+        video.muted = true;
+        video.src = image.src;
+        video.load();
+        return () => {
+            video.src = "";
+            seen.delete(image.src);
+        };
     }
     const img = new Image();
     img.decoding = "async";
     img.fetchPriority = "low";
-    img.sizes = image.sizes;
-    seen.add(image.srcset);
-    img.srcset = image.srcset;
+    if (image.sizes) img.sizes = image.sizes;
+    if (image.srcset) img.srcset = image.srcset;
     img.src = image.src;
     img.alt = image.alt;
     let done = false;
@@ -143,7 +156,7 @@ function prefetchImage(image: PrefetchImage) {
     return () => {
         if (done) return;
         img.src = img.srcset = "";
-        seen.delete(image.srcset);
+        seen.delete(image.srcset || image.src);
     };
 }
 
