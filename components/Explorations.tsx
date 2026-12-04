@@ -36,7 +36,9 @@ export default function Explorations({ data }: { data: FunStuffData }) {
                     onClick={() => setFiltersOpen(open => !open)}
                 >
                     <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
-                        <path d="M0 1h14M2.5 5h9M5 9h4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                        {filtersOpen
+                            ? <path d="M0 1h14M2.5 5h9M5 9h4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+                            : <path d="M0 5h12M8 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />}
                     </svg>
                 </button>
             </div>
