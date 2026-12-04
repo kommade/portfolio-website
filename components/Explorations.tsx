@@ -67,7 +67,7 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
                     return <button className="exploration-tile" key={item.id} onClick={() => setViewer(index)} aria-label={`View ${item.name}`}>{media}</button>;
                 })}
             </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>}
-            {viewer !== null && <FullScreenImageComponent items={images.map(item => ({ url: item.url, name: item.name, category, desc: item.desc, tools: item.tools })) as LightboxItem[]} index={viewer} close={() => setViewer(null)} />}
+            {viewer !== null && <FullScreenImageComponent items={images.map(item => ({ url: item.url, name: item.name, year: item.year, category, desc: item.desc, tools: item.tools })) as LightboxItem[]} index={viewer} close={() => setViewer(null)} />}
         </div>
     </PortfolioShell>;
 }

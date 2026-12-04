@@ -5,6 +5,7 @@ export type LightboxItem = {
     url: string;
     name: string;
     category?: string;
+    year?: string;
     desc?: string;
     tools?: string;
 };
@@ -77,7 +78,7 @@ const FullScreenImageComponent =
                                                 ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
                                                 : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" className="lightbox-image" priority={Math.abs(i - index) <= 1} unoptimized={/\.gif$/i.test(item.url)} onContextMenu={(e) => e.preventDefault()} />}
                                         </div>
-                                        {item.name && <p className="lightbox-caption">{item.name}</p>}
+                                        {item.name && <p className="lightbox-caption">{item.name}{item.year ? ` — ${item.year}` : ""}</p>}
                                     </div>
                                     {showContext && <aside className="lightbox-context">
                                         {item.desc && <>
