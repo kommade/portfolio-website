@@ -42,12 +42,7 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
                     onClick={() => setFiltersOpen(open => !open)}
                 >
                     <svg className="exploration-filter-icon" width="14" height="10" viewBox="0 0 14 10" aria-hidden="true" focusable="false">
-                        <g className={`exploration-filter-glyph exploration-filter-arrow${filtersOpen ? "" : " is-active"}`}>
-                            <path d="M0 5h11.5M7.5 1l4.5 4-4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                        </g>
-                        <g className={`exploration-filter-glyph exploration-filter-lines${filtersOpen ? " is-active" : ""}`}>
-                            <path d="M0 1h14M2.5 5h9M5 9h4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-                        </g>
+                        <path d="M0 1h14M2.5 5h9M5 9h4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" />
                     </svg>
                 </button>
             </div>
