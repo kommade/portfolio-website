@@ -146,23 +146,12 @@ export const updateFunStuffMeta = async (id: string, fields: { name?: string; ye
 export const updateFunStuffName = async (id:string, desc: string) => {
     await requireAdmin();
     if (await redis.exists(id)) {
-        const { slugifyName } = await import("@/functions/db");
-        const oldSlug = await redis.hget(id, "slug");
-        const base = slugifyName(desc);
-        let slug = base;
-        for (let i = 2; slug !== oldSlug && await redis.exists(`exploration:${slug}`); i++) slug = `${base.slice(0, 78)}-${i}`;
         logger('updateFunStuffName', 'HSET', id);
-        await redis.hset(id, { "name": desc, "slug": slug });
-        if (typeof oldSlug === "string" && oldSlug && oldSlug !== slug) {
-            await redis.del(`exploration:${oldSlug}`);
-        }
-        await redis.set(`exploration:${slug}`, id);
-        updateTag("projects"); updateTag("explorations"); return { success: true, slug }
+        await redis.hset(id, { "name": desc });
+        updateTag("projects"); updateTag("explorations"); return { success: true }
     }
     return { success: false, message: "Key does not exist" }
 }
-
-
 export const deleteItem = async (key: string) => {
     await requireAdmin();
     const res = await redis.exists(key);
