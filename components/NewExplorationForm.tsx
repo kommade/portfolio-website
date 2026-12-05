@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import PortfolioShell from "./PortfolioShell";
 import { submitNewFunStuff } from "@/functions/actions";
+import { createMediaUpload } from "@/functions/media-actions";
+import { validateMedia, type MediaKind } from "@/lib/media";
 
 const categories = [
     { key: "photography", label: "Photography" },
@@ -12,22 +14,62 @@ const categories = [
     { key: "sketchbook", label: "Sketchbook" },
 ];
 
+const uploadKind = (file: File): MediaKind => file.type.startsWith("video/") ? "video" : "image";
+
 export default function NewExplorationForm() {
     const router = useRouter();
     const [category, setCategory] = useState(categories[3].key);
-    const [file, setFile] = useState<File | null>(null);
     const [name, setName] = useState("");
     const [year, setYear] = useState("");
     const [desc, setDesc] = useState("");
     const [tools, setTools] = useState("");
+    const [mediaUrl, setMediaUrl] = useState("");
+    const [mediaName, setMediaName] = useState("");
+    const [progress, setProgress] = useState<number | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
+    const request = useRef<XMLHttpRequest | null>(null);
+
+    // Files upload straight to S3 with a signed policy, so large videos do not hit
+    // the server-action request-body limit.
+    const uploadFile = async (file: File) => {
+        setError("");
+        setMediaUrl("");
+        const kind = uploadKind(file);
+        try { validateMedia(kind, file.type, file.size); } catch (err) { setError((err as Error).message); return; }
+        setMediaName(file.name);
+        setProgress(0);
+        try {
+            const signed = await createMediaUpload(kind, file.type, file.size);
+            if (!signed.success) throw new Error(signed.message);
+            const form = new FormData();
+            Object.entries(signed.fields).forEach(([key, value]) => form.append(key, value));
+            form.append("file", file);
+            await new Promise<void>((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                request.current = xhr;
+                xhr.open("POST", signed.url);
+                xhr.upload.onprogress = event => { if (event.lengthComputable) setProgress(Math.round(event.loaded / event.total * 100)); };
+                xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Upload failed. Check the file and try again."));
+                xhr.onerror = () => reject(new Error("Upload could not connect. Try again."));
+                xhr.onabort = () => reject(new Error("Upload cancelled."));
+                xhr.send(form);
+            });
+            setMediaUrl(signed.publicUrl);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Upload failed.");
+            setMediaName("");
+        } finally {
+            request.current = null;
+            setProgress(null);
+        }
+    };
 
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError("");
-        if (!file) {
-            setError("Choose a file to upload.");
+        if (!mediaUrl) {
+            setError("Wait for the media upload to finish first.");
             return;
         }
         setBusy(true);
@@ -37,7 +79,7 @@ export default function NewExplorationForm() {
         formData.append("year", year);
         formData.append("desc", desc);
         formData.append("tools", tools);
-        formData.append("image", file);
+        formData.append("url", mediaUrl);
         const result = await submitNewFunStuff(formData);
         setBusy(false);
         if (result.success) {
@@ -70,14 +112,19 @@ export default function NewExplorationForm() {
                 <label className="s-regular">Made with
                     <textarea value={tools} onChange={event => setTools(event.target.value)} rows={2} placeholder="Tools or materials" />
                 </label>
-                <label className="s-regular">Media
+                <div className="s-regular">Media
                     <span className="exploration-form-file">
-                        <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4" onChange={event => setFile(event.target.files?.[0] ?? null)} required />
+                        <label className="admin-button">
+                            {progress === null ? (mediaUrl ? "Replace file" : "Choose file") : `Uploading ${progress}%`}
+                            <input type="file" disabled={progress !== null} accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm" onChange={event => { const file = event.target.files?.[0]; if (file) void uploadFile(file); event.target.value = ""; }} />
+                        </label>
+                        {progress !== null && <progress value={progress} max={100} aria-label="Upload progress" />}
+                        <span className="exploration-form-filename">{mediaUrl ? mediaName : "JPG, PNG, WebP, GIF, AVIF, MP4 or WebM"}</span>
                     </span>
-                </label>
+                </div>
                 {error && <p className="m-regular exploration-form-error" role="alert">{error}</p>}
                 <div className="exploration-form-actions">
-                    <button className="l-regular admin-button admin-primary" type="submit" disabled={busy}>{busy ? "Uploading…" : "Upload exploration"}</button>
+                    <button className="l-regular admin-button admin-primary" type="submit" disabled={busy || !mediaUrl}>{busy ? "Saving…" : "Upload exploration"}</button>
                 </div>
             </form>
         </div>

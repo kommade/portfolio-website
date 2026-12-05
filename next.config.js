@@ -19,6 +19,7 @@ const nextConfig = {
     experimental: {
         serverActions: {
             allowedOrigins: ["juliettekhoo.vercel.app"],
+            bodySizeLimit: "4mb",
         },
     },
     images: {

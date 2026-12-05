@@ -87,29 +87,42 @@ export const submitNewFunStuff = async (formData: FormData) => {
     const category = formData.get("type")!;
     const keys = await redis.keys(`${category}:*`);
     const nextId = keys.reduce((max, key) => Math.max(max, parseInt(key.split(":")[1] || "0", 10) + 1), 0);
-    const image = formData.get('image') as File;
-    const imageBuffer = await image.arrayBuffer();
-    const imageBody = Buffer.from(imageBuffer);
+    // Media is uploaded browser-to-S3 with a signed policy; only its URL is posted here.
+    const { uploadedMediaKey } = await import("@/lib/media");
+    const providedUrl = String(formData.get("url") || "").trim();
+    let url = providedUrl;
+    if (url) {
+        if (!uploadedMediaKey(url)) return { success: false, message: "Media URL is not an uploaded file." };
+    } else {
+        const image = formData.get("image") as File | null;
+        if (!image) return { success: false, message: "Choose a file to upload." };
+        const imageBody = Buffer.from(await image.arrayBuffer());
+        try {
+            const res = await s3.send(new PutObjectCommand({
+                Bucket: Bucket,
+                Key: `funstuff/${category}/${image.name}`,
+                Body: imageBody,
+                ContentType: image.type,
+                ContentLength: image.size
+            }));
+            url = `https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/funstuff/${category}/${image.name}?versionID=${res.VersionId}`;
+        } catch (error) {
+            return { success: false, message: "Failed to upload image" }
+        }
+    }
     try {
-        const res = await s3.send(new PutObjectCommand({
-            Bucket: Bucket,
-            Key: `funstuff/${category}/${image.name}`,
-            Body: imageBody,
-            ContentType: image.type,
-            ContentLength: image.size
-        }));
         logger('submitNewFunStuff', 'HSET', `${category}:${nextId}`);
         await redis.hset(`${category}:${nextId}`, {
             name: formData.get("name"),
             ...(year ? { year } : {}),
             ...(desc ? { desc } : {}),
             ...(tools ? { tools } : {}),
-            url: `https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/funstuff/${category}/${image.name}?versionID=${res.VersionId}`
+            url
         });
         updateTag("projects");
         updateTag("explorations");
     } catch (error) { 
-        return { success: false, message: "Failed to upload image" }
+        return { success: false, message: "Failed to save exploration" }
     }
     return { success: true }
 };
