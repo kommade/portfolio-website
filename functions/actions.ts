@@ -114,6 +114,7 @@ export const submitNewFunStuff = async (formData: FormData) => {
         logger('submitNewFunStuff', 'HSET', `${category}:${nextId}`);
         await redis.hset(`${category}:${nextId}`, {
             name: formData.get("name"),
+            order: nextId,
             ...(year ? { year } : {}),
             ...(desc ? { desc } : {}),
             ...(tools ? { tools } : {}),
