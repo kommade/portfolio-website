@@ -709,6 +709,10 @@ input[type=number] {
 .exploration-editor-link { margin-left: auto; color: var(--color-jacksons-purple-500); }
 .exploration-editor-delete { background: none; border: 1px solid var(--color-brick-500); color: var(--color-brick-500); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
 .exploration-editor-delete:hover { background: var(--color-brick-500); color: #fff; }
+.exploration-editor-move { display: inline-flex; gap: 4px; }
+.exploration-editor-move-button { background: none; border: 1px solid var(--color-monsoon-100); border-radius: 999px; padding: 2px 10px; cursor: pointer; line-height: 1.4; }
+.exploration-editor-move-button:hover:not(:disabled) { border-color: var(--color-jacksons-purple-500); color: var(--color-jacksons-purple-500); }
+.exploration-editor-move-button:disabled { opacity: .35; cursor: default; }
 .story-layout { max-width: 1234px; margin: auto; display: grid; grid-template-columns: minmax(0,911fr) minmax(180px,258fr); gap: 64px; padding-bottom: 64px; }
 .story-title { font: 400 48px/1.25 Gascogne,serif; color: var(--color-jacksons-purple-500); letter-spacing: 0; }
 .story-meta { display: flex; flex-wrap: wrap; gap: 10px; padding: 20px 0; border-bottom: 1px solid var(--color-monsoon-100); }

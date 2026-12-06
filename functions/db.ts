@@ -81,25 +81,30 @@ export const getFunStuffKeyBySlug = async (slug: string) => {
     }
     return { success: false as const, message: "Exploration does not exist" };
 }
-
 export const getFunStuff = async () => {
     "use cache";
     cacheTag("explorations" );
     const sketchData = await getAllCategoryData(await redis.keys("sketchbook*"));
-    const photogData = (await getAllCategoryData(await redis.keys("photography*")));
+    const photogData = await getAllCategoryData(await redis.keys("photography*"));
     const craftData = await getAllCategoryData(await redis.keys("craft*"));
     const interactionData = await getAllCategoryData(await redis.keys("interaction:*"));
+    const ordered = <T extends { id: string, order?: string | number }>(items: (T | null)[]) => {
+        const present = items.filter((item): item is T => !!item);
+        const hasOrder = present.every(item => item.order !== undefined && item.order !== null && item.order !== "");
+        return hasOrder
+            ? [...present].sort((a, b) => Number(a.order) - Number(b.order))
+            : [...present].sort((a, b) => parseInt(a.id.split(":")[1] || "0", 10) - parseInt(b.id.split(":")[1] || "0", 10));
+    };
     return {
         data: {
-            sketchbook: sketchData.data,
-            photography: photogData.data.reverse(),
-            craft: craftData.data,
-            interaction: interactionData.data
+            sketchbook: ordered(sketchData.data),
+            photography: ordered(photogData.data),
+            craft: ordered(craftData.data),
+            interaction: ordered(interactionData.data)
         },
         success: sketchData.success && photogData.success && craftData.success && interactionData.success
     };
 }
-
 export const getAllCategoryData = async (ids: string[]) => {
     "use cache";
     cacheTag("explorations" );

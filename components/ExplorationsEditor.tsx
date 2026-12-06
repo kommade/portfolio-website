@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import type { FunStuffData } from "@/app/explorations/page-client";
 import PortfolioShell from "./PortfolioShell";
 import { PopUpComponent, usePopUp } from "./PopUpComponent";
-import { deleteItem, updateFunStuffMeta } from "@/functions/legacy-editor-actions";
+import { deleteItem, moveFunStuff, updateFunStuffMeta } from "@/functions/legacy-editor-actions";
 
 const categories = [
     { key: "photography", label: "Photography" },
@@ -51,7 +51,7 @@ export default function ExplorationsEditor({ data }: { data: FunStuffData }) {
                 return <section key={category.key} className="exploration-editor-group">
                     <h3 className="h5">{category.label}</h3>
                     <ul className="exploration-editor-list">
-                        {items.map((item: Item) => <li className="exploration-editor-row" key={item.id}>
+                        {items.map((item: Item, index: number) => <li className="exploration-editor-row" key={item.id}>
                             <span className="exploration-editor-thumb">
                                 <Image src={item.url} alt="" fill sizes="80px" />
                             </span>
@@ -84,6 +84,10 @@ export default function ExplorationsEditor({ data }: { data: FunStuffData }) {
                                     >Save details</button>
                                 </div>
                                 : <button className="exploration-editor-toggle s-regular" onClick={() => setExpanded(item.id)} disabled={busy}>Details…</button>}
+                                <span className="exploration-editor-move">
+                                <button className="exploration-editor-move-button s-regular" aria-label={`Move ${item.name} up`} disabled={busy || index === 0} onClick={async () => { setBusy(true); await moveFunStuff(item.id, "up"); setBusy(false); router.refresh(); }}>Up</button>
+                                <button className="exploration-editor-move-button s-regular" aria-label={`Move ${item.name} down`} disabled={busy || index === items.length - 1} onClick={async () => { setBusy(true); await moveFunStuff(item.id, "down"); setBusy(false); router.refresh(); }}>Down</button>
+                            </span>
                             {/* View link disabled while /explorations/[slug] is commented out */}
                             <button className="exploration-editor-delete s-regular" onClick={() => handleDelete(item.id, item.name)} disabled={busy}>Delete</button>
                         </li>)}

@@ -143,6 +143,32 @@ export const updateFunStuffMeta = async (id: string, fields: { name?: string; ye
 }
 
 
+export const moveFunStuff = async (id: string, direction: "up" | "down") => {
+    await requireAdmin();
+    const category = id.split(":")[0];
+    if (!["photography", "interaction", "craft", "sketchbook"].includes(category)) return { success: false, message: "Unknown category" };
+    const keys = await redis.keys(`${category}:*`);
+    const items: { key: string, order: number }[] = [];
+    for (const key of keys) {
+        const raw = await redis.hget(key, "order");
+        const suffix = parseInt(key.split(":")[1] || "0", 10);
+        items.push({ key, order: raw === null || raw === undefined || raw === "" ? suffix : Number(raw) });
+    }
+    items.sort((a, b) => a.order - b.order);
+    const index = items.findIndex(item => item.key === id);
+    if (index === -1) return { success: false, message: "Exploration not found" };
+    const swapWith = direction === "up" ? index - 1 : index + 1;
+    if (swapWith < 0 || swapWith >= items.length) return { success: true };
+    // Persist positions for every item first so mixed legacy/explicit orders stay stable.
+    const reordered = [...items];
+    [reordered[index], reordered[swapWith]] = [reordered[swapWith], reordered[index]];
+    for (let i = 0; i < reordered.length; i++) {
+        await redis.hset(reordered[i].key, { order: i });
+    }
+    logger('moveFunStuff', 'HSET', id);
+    updateTag("projects"); updateTag("explorations");
+    return { success: true };
+}
 export const updateFunStuffName = async (id:string, desc: string) => {
     await requireAdmin();
     if (await redis.exists(id)) {
