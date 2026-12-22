@@ -48,8 +48,8 @@ function parseFigmaLink(input: string): { url: URL } | { message: string } {
     if (url.protocol !== "https:") return { message: "Figma links must use https." };
     if (!isFigmaHost(url.hostname)) return { message: "Only Figma links are supported right now." };
     const kind = url.pathname.split("/")[1];
-    if (kind !== "proto" && kind !== "slides") {
-        return { message: "Use a Figma prototype or Slides link (/proto/ or /slides/), not a design-file link." };
+    if (kind !== "proto" && kind !== "slides" && kind !== "deck") {
+        return { message: "Use a Figma prototype or Slides link (/proto/, /slides/ or /deck/), not a design-file link." };
     }
     return { url };
 }
@@ -61,10 +61,13 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
     // Drop presentation-only params (share token, viewport, sidebar) so the embed is stable.
     const source = new URL(parsed.url.toString());
     for (const key of ["t", "p", "viewport", "show-proto-sidebar"]) source.searchParams.delete(key);
+    // Figma serves Slides embeds in presentation view at /deck; oEmbed follows the URL path.
+    const embedSource = new URL(source.toString());
+    if (embedSource.pathname.startsWith("/slides/")) embedSource.pathname = embedSource.pathname.replace(/^\/slides\//, "/deck/");
 
     try {
         const endpoint = new URL("https://www.figma.com/api/oembed");
-        endpoint.searchParams.set("url", source.toString());
+        endpoint.searchParams.set("url", embedSource.toString());
         const response = await fetch(endpoint, {
             headers: { Accept: "application/json" },
             signal: AbortSignal.timeout(10000),
