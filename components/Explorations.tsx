@@ -59,7 +59,9 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
                     const isEmbed = !!item.embed;
                     const media = isEmbed
                         ? item.poster
-                            ? <Image className="exploration-media" src={item.poster} alt="" width={840} height={1120} sizes="(max-width:1024px) 92vw, 419px" priority={index < 3} style={{ width: "100%", height: "auto" }} />
+                            ? <span className="exploration-tile-embed-preview">
+                                <Image className="exploration-embed-poster" src={item.poster} alt="" width={640} height={1386} sizes="(max-width:1024px) 92vw, 419px" priority={index < 3} />
+                            </span>
                             : <span className="exploration-tile-placeholder" aria-hidden="true">
                                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3" /><path d="M9 7h6M9 11h6" /></svg>
                             </span>
