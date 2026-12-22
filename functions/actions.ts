@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { logger } from "./activity";
 import { updateTag } from "next/cache";
 import type { ProjectData } from "@/lib/project-content";
+import { resolveEmbed } from "@/lib/embeds";
 import { Resend } from "resend";
 import emailTemplate from "./emailTemplate";
 
@@ -81,12 +82,42 @@ export const getRole = async () => {
 
 export const submitNewFunStuff = async (formData: FormData) => {
     if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
+    const name = String(formData.get("name") || "").trim();
+    if (!name) return { success: false, message: "Name is required." };
     const year = String(formData.get("year") || "").trim();
     const desc = String(formData.get("desc") || "").trim();
     const tools = String(formData.get("tools") || "").trim();
     const category = formData.get("type")!;
     const keys = await redis.keys(`${category}:*`);
     const nextId = keys.reduce((max, key) => Math.max(max, parseInt(key.split(":")[1] || "0", 10) + 1), 0);
+    const link = String(formData.get("link") || "").trim();
+    if (link) {
+        if (category !== "interaction") return { success: false, message: "Prototype links are only supported for the Interaction category." };
+        const resolved = await resolveEmbed(link);
+        if (!resolved.success) return { success: false, message: resolved.message };
+        const poster = resolved.data.posterUrl
+            ? await storeRemotePoster(resolved.data.posterUrl, `funstuff/${category}/${nextId}-poster`)
+            : undefined;
+        try {
+            logger('submitNewFunStuff', 'HSET', `${category}:${nextId}`);
+            await redis.hset(`${category}:${nextId}`, {
+                name: name || resolved.data.title || "Interactive prototype",
+                order: nextId,
+                ...(year ? { year } : {}),
+                ...(desc ? { desc } : {}),
+                ...(tools ? { tools } : {}),
+                url: resolved.data.sourceUrl,
+                embed: resolved.data.embedUrl,
+                provider: resolved.data.provider,
+                ...(poster ? { poster } : {}),
+            });
+            updateTag("projects");
+            updateTag("explorations");
+        } catch {
+            return { success: false, message: "Failed to save exploration" };
+        }
+        return { success: true };
+    }
     // Media is uploaded browser-to-S3 with a signed policy; only its URL is posted here.
     const { uploadedMediaKey } = await import("@/lib/media");
     const providedUrl = String(formData.get("url") || "").trim();
@@ -106,14 +137,14 @@ export const submitNewFunStuff = async (formData: FormData) => {
                 ContentLength: image.size
             }));
             url = `https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/funstuff/${category}/${image.name}?versionID=${res.VersionId}`;
-        } catch (error) {
+        } catch {
             return { success: false, message: "Failed to upload image" }
         }
     }
     try {
         logger('submitNewFunStuff', 'HSET', `${category}:${nextId}`);
         await redis.hset(`${category}:${nextId}`, {
-            name: formData.get("name"),
+            name,
             order: nextId,
             ...(year ? { year } : {}),
             ...(desc ? { desc } : {}),
@@ -122,11 +153,43 @@ export const submitNewFunStuff = async (formData: FormData) => {
         });
         updateTag("projects");
         updateTag("explorations");
-    } catch (error) { 
+    } catch {
         return { success: false, message: "Failed to save exploration" }
     }
     return { success: true }
 };
+
+const posterTypes: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif",
+    "image/avif": "avif",
+};
+
+async function storeRemotePoster(thumbnailUrl: string, keyPrefix: string) {
+    try {
+        const response = await fetch(thumbnailUrl, { signal: AbortSignal.timeout(10000) });
+        if (!response.ok) return undefined;
+        const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+        const extension = posterTypes[type];
+        if (!extension) return undefined;
+        const body = Buffer.from(await response.arrayBuffer());
+        if (!body.length || body.length > 10 * 1024 * 1024) return undefined;
+        const key = `${keyPrefix}.${extension}`;
+        const uploaded = await s3.send(new PutObjectCommand({
+            Bucket,
+            Key: key,
+            Body: body,
+            ContentType: type,
+            ContentLength: body.length,
+        }));
+        return `https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/${key}?versionID=${uploaded.VersionId}`;
+    } catch {
+        return undefined;
+    }
+}
 export const uploadNewProjectThumbnail = async (formData: FormData) => {
     if (await getRole() !== "admin") return { success: false, message: "Admin access required." };
     const id = formData.get("id") as string;

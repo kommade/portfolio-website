@@ -6,6 +6,7 @@ const cspHeader = `
     media-src 'self' blob: https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com;
     connect-src 'self' https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com;
     font-src 'self';
+    frame-src 'self' https://embed.figma.com https://www.figma.com;
     object-src 'none';
     base-uri 'self';
     form-action 'self';

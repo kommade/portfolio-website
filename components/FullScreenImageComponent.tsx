@@ -8,6 +8,8 @@ export type LightboxItem = {
     year?: string;
     desc?: string;
     tools?: string;
+    embed?: string;
+    provider?: string;
 };
 
 // Explorations lightbox — full-screen vertical viewer per Figma nodes 1199-818 (photography)
@@ -73,12 +75,15 @@ const FullScreenImageComponent =
                             <div className="lightbox-slide" key={`${item.url}-${i}`} data-index={i}>
                                 <div className={`lightbox-slide-body${showContext ? " has-context" : ""}`}>
                                     <div className="lightbox-media-col">
-                                        <div className="lightbox-media">
-                                            {/\.(mp4|webm)(\?|$)/i.test(item.url)
-                                                ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
-                                                : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" className="lightbox-image" priority={Math.abs(i - index) <= 1} unoptimized={/\.gif(\?|$)/i.test(item.url)} onContextMenu={(e) => e.preventDefault()} />}
+                                        <div className={`lightbox-media${item.embed ? " is-embed" : ""}`}>
+                                            {item.embed
+                                                ? <iframe className="lightbox-embed" src={item.embed} title={item.name} allowFullScreen loading={Math.abs(i - index) <= 1 ? "eager" : "lazy"} />
+                                                : /\.(mp4|webm)(\?|$)/i.test(item.url)
+                                                    ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
+                                                    : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" className="lightbox-image" priority={Math.abs(i - index) <= 1} unoptimized={/\.gif(\?|$)/i.test(item.url)} onContextMenu={(e) => e.preventDefault()} />}
                                         </div>
                                         {item.name && <p className="lightbox-caption">{item.name}{item.year ? ` — ${item.year}` : ""}</p>}
+                                        {item.embed && <a className="lightbox-embed-link s-regular" href={item.url} target="_blank" rel="noreferrer">Open prototype ↗</a>}
                                     </div>
                                     {showContext && <aside className="lightbox-context">
                                         {item.desc && <>

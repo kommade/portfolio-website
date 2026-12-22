@@ -19,6 +19,8 @@ const uploadKind = (file: File): MediaKind => file.type.startsWith("video/") ? "
 export default function NewExplorationForm() {
     const router = useRouter();
     const [category, setCategory] = useState(categories[3].key);
+    const [source, setSource] = useState<"file" | "link">("file");
+    const [link, setLink] = useState("");
     const [name, setName] = useState("");
     const [year, setYear] = useState("");
     const [desc, setDesc] = useState("");
@@ -29,6 +31,7 @@ export default function NewExplorationForm() {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const request = useRef<XMLHttpRequest | null>(null);
+    const usesLink = category === "interaction" && source === "link";
 
     // Files upload straight to S3 with a signed policy, so large videos do not hit
     // the server-action request-body limit.
@@ -68,8 +71,8 @@ export default function NewExplorationForm() {
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError("");
-        if (!mediaUrl) {
-            setError("Wait for the media upload to finish first.");
+        if (usesLink ? !link.trim() : !mediaUrl) {
+            setError(usesLink ? "Paste a prototype link first." : "Wait for the media upload to finish first.");
             return;
         }
         setBusy(true);
@@ -79,13 +82,14 @@ export default function NewExplorationForm() {
         formData.append("year", year);
         formData.append("desc", desc);
         formData.append("tools", tools);
-        formData.append("url", mediaUrl);
+        if (usesLink) formData.append("link", link.trim());
+        else formData.append("url", mediaUrl);
         const result = await submitNewFunStuff(formData);
         setBusy(false);
         if (result.success) {
             router.push("/explorations?edit=true");
         } else {
-            setError(result.message || "Upload failed.");
+            setError(result.message || "Save failed.");
         }
     };
 
@@ -101,7 +105,7 @@ export default function NewExplorationForm() {
                         <input value={year} onChange={event => setYear(event.target.value)} inputMode="numeric" pattern="\d{4}" title="4-digit year, e.g. 2024" placeholder="2024" />
                     </label>
                     <label className="s-regular">Category
-                        <select value={category} onChange={event => setCategory(event.target.value)}>
+                        <select value={category} onChange={event => { setCategory(event.target.value); setError(""); if (event.target.value !== "interaction") setSource("file"); }}>
                             {categories.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
                         </select>
                     </label>
@@ -112,7 +116,17 @@ export default function NewExplorationForm() {
                 <label className="s-regular">Made with
                     <textarea value={tools} onChange={event => setTools(event.target.value)} rows={2} placeholder="Tools or materials" />
                 </label>
-                <div className="s-regular">Media
+                {category === "interaction" && <div className="s-regular exploration-form-source">
+                    <span>Interaction source</span>
+                    <div className="exploration-form-toggle" role="group" aria-label="Interaction source">
+                        <button type="button" className={source === "file" ? "is-active" : ""} aria-pressed={source === "file"} onClick={() => setSource("file")}>Upload GIF / video</button>
+                        <button type="button" className={source === "link" ? "is-active" : ""} aria-pressed={source === "link"} onClick={() => setSource("link")}>Figma prototype link</button>
+                    </div>
+                </div>}
+                {usesLink ? <label className="s-regular">Prototype link
+                    <input type="url" value={link} onChange={event => setLink(event.target.value)} placeholder="https://www.figma.com/proto/..." required />
+                    <span className="exploration-form-hint">Paste a Figma prototype link (Share &gt; Copy link). The first frame becomes the preview image.</span>
+                </label> : <div className="s-regular">Media
                     <span className="exploration-form-file">
                         <label className="admin-button">
                             {progress === null ? (mediaUrl ? "Replace file" : "Choose file") : `Uploading ${progress}%`}
@@ -121,10 +135,10 @@ export default function NewExplorationForm() {
                         {progress !== null && <progress value={progress} max={100} aria-label="Upload progress" />}
                         <span className="exploration-form-filename">{mediaUrl ? mediaName : "JPG, PNG, WebP, GIF, AVIF, MP4 or WebM"}</span>
                     </span>
-                </div>
+                </div>}
                 {error && <p className="m-regular exploration-form-error" role="alert">{error}</p>}
                 <div className="exploration-form-actions">
-                    <button className="l-regular admin-button admin-primary" type="submit" disabled={busy || !mediaUrl}>{busy ? "Saving…" : "Upload exploration"}</button>
+                    <button className="l-regular admin-button admin-primary" type="submit" disabled={busy || (usesLink ? !link.trim() : !mediaUrl)}>{busy ? "Saving…" : usesLink ? "Save exploration" : "Upload exploration"}</button>
                 </div>
             </form>
         </div>

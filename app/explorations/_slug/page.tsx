@@ -30,11 +30,11 @@ const ExplorationItemWrapper = async ({ params }: { params: Promise<{ slug: stri
     }
 
     const categories = ["photography", "interaction", "craft", "sketchbook"] as const;
-    let flat: { slug: string; name: string; url: string; category: string }[] = [];
+    let flat: { slug: string; name: string; url: string; category: string; embed?: string; provider?: string }[] = [];
     for (const cat of categories) {
         for (const item of dataRes.data[cat] || []) {
             if (!item?.url || !item?.slug) continue;
-            flat.push({ slug: item.slug, name: item.name, url: item.url, category: cat });
+            flat.push({ slug: item.slug, name: item.name, url: item.url, category: cat, embed: item.embed, provider: item.provider });
         }
     }
     const index = flat.findIndex(item => item.slug === slug);

@@ -16,7 +16,7 @@ const categories = [
     { key: "sketchbook", label: "Sketchbook" },
 ] as const;
 
-type Item = { id: string; name: string; url: string; slug?: string; year?: string; desc?: string; tools?: string };
+type Item = { id: string; name: string; url: string; slug?: string; year?: string; desc?: string; tools?: string; embed?: string; poster?: string; provider?: string };
 
 export default function ExplorationsEditor({ data }: { data: FunStuffData }) {
     const router = useRouter();
@@ -53,7 +53,9 @@ export default function ExplorationsEditor({ data }: { data: FunStuffData }) {
                     <ul className="exploration-editor-list">
                         {items.map((item: Item, index: number) => <li className="exploration-editor-row" key={item.id}>
                             <span className="exploration-editor-thumb">
-                                <Image src={item.url} alt="" fill sizes="80px" />
+                                {item.embed && !item.poster
+                                    ? <span className="exploration-editor-thumb-fallback s-regular">Live</span>
+                                    : <Image src={item.poster || item.url} alt="" fill sizes="80px" />}
                             </span>
                             <EditableText
                                 value={item.name}

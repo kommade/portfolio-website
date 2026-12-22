@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HeaderComponent, FooterComponent } from "@/components/index";
 
-export interface ExplorationItemData { slug: string; name: string; url: string; category: string; year: string; desc: string; tools: string; process: string[] }
+export interface ExplorationItemData { slug: string; name: string; url: string; category: string; year: string; desc: string; tools: string; process: string[]; embed?: string; provider?: string }
 export interface ExplorationNeighbor { slug: string; name: string; url: string }
 
 const isVideo = (url: string) => /\.(mp4|webm)$/i.test(url);
@@ -43,11 +43,13 @@ export const ExplorationItem = ({ item, categoryLabel, prev, next, counter }: {
                 <div className={`exploration-viewer-main${showContext ? "" : " is-minimal"}`}>
                     <div className="exploration-viewer-media-col">
                         <div ref={stageRef} className="exploration-item-stage" style={{ viewTransitionName: `exploration-${item.slug}` }}>
-                            {isVideo(item.url)
-                                ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
-                                : item.category === "interaction" && !/\.(jpe?g|png|gif|webp|avif)$/i.test(item.url)
-                                    ? <iframe src={item.url} title={item.name} allowFullScreen />
-                                    : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" priority unoptimized={/\.gif(\?|$)/i.test(item.url)} className="exploration-viewer-image" />}
+                            {item.embed
+                                ? <iframe className="exploration-viewer-embed" src={item.embed} title={item.name} allowFullScreen />
+                                : isVideo(item.url)
+                                    ? <video src={item.url} controls autoPlay muted loop playsInline aria-label={item.name} />
+                                    : item.category === "interaction" && !/\.(jpe?g|png|gif|webp|avif)$/i.test(item.url)
+                                        ? <iframe src={item.url} title={item.name} allowFullScreen />
+                                        : <Image src={item.url} alt={item.name} width={892} height={594} sizes="(max-width:1024px) 92vw, 892px" priority unoptimized={/\.gif(\?|$)/i.test(item.url)} className="exploration-viewer-image" />}
                             <button className="exploration-item-fullscreen s-regular" onClick={() => {
                                 const stage = stageRef.current;
                                 if (!stage) return;

@@ -4,6 +4,7 @@ import { Redis } from "@upstash/redis";
 import type { ProjectData } from "@/lib/project-content";
 import { updateTag } from "next/cache";
 import { requireAdmin } from "./project-auth";
+import { uploadedMediaKey } from "@/lib/media";
 import { logger } from "./activity";
 const redis = Redis.fromEnv();
 const Bucket = process.env.AMPLIFY_BUCKET as string;
@@ -200,9 +201,13 @@ export const deleteItem = async (key: string) => {
                 }
             } else if (key.startsWith("photography:") || key.startsWith("sketchbook:") || key.startsWith("craft:") || key.startsWith("interaction:")) {
                 const funstuffData = await redis.hget(key, "url");
-                if (funstuffData && typeof funstuffData === "string" && funstuffData.startsWith("https://juliette-portfolio-website.s3.ap-southeast-2.amazonaws.com/")) {
-                    const id = funstuffData.split("funstuff/")[1];
-                    await s3.send(new DeleteObjectCommand({ Bucket: Bucket, Key: `funstuff/${id}` }));
+                const posterData = await redis.hget(key, "poster");
+                const media = [funstuffData, posterData]
+                    .filter((value): value is string => typeof value === "string")
+                    .map(value => uploadedMediaKey(value))
+                    .filter((value): value is string => !!value);
+                for (const mediaKey of new Set(media)) {
+                    await s3.send(new DeleteObjectCommand({ Bucket: Bucket, Key: mediaKey }));
                 }
                 const slug = await redis.hget(key, "slug");
                 if (typeof slug === "string" && slug) {

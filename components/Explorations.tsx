@@ -8,7 +8,7 @@ import PortfolioShell from "./PortfolioShell";
 import FullScreenImageComponent, { type LightboxItem } from "./FullScreenImageComponent";
 import { AdminIcon } from "./AdminControls";
 
-export type GalleryImage = { url: string; name: string; id: string; slug?: string; year?: string; desc?: string; tools?: string };
+export type GalleryImage = { url: string; name: string; id: string; slug?: string; year?: string; desc?: string; tools?: string; embed?: string; poster?: string; provider?: string };
 
 type CategoryKey = "photography" | "interaction" | "craft" | "sketchbook";
 
@@ -56,13 +56,23 @@ export default function Explorations({ data, admin }: { data: FunStuffData; admi
             </nav>}
             {images.length ? <div className="exploration-masonry" id="exploration-gallery" aria-label={categories.find(item => item.key === category)?.label}>
                 {images.map((item, index) => {
-                    const media = /\.(mp4|webm)(\?|$)/i.test(item.url)
-                        ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
-                        : <Image className="exploration-media" src={item.url} alt={item.name} width={840} height={1120} sizes="(max-width:1024px) 92vw, 419px" priority={index < 3} style={{ width: "100%", height: "auto" }} unoptimized={/\.gif(\?|$)/i.test(item.url)} />;
-                    return <button className="exploration-tile" key={item.id} onClick={() => setViewer(index)} aria-label={`View ${item.name}`}>{media}</button>;
+                    const isEmbed = !!item.embed;
+                    const media = isEmbed
+                        ? item.poster
+                            ? <Image className="exploration-media" src={item.poster} alt="" width={840} height={1120} sizes="(max-width:1024px) 92vw, 419px" priority={index < 3} style={{ width: "100%", height: "auto" }} />
+                            : <span className="exploration-tile-placeholder" aria-hidden="true">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3" /><path d="M9 7h6M9 11h6" /></svg>
+                            </span>
+                        : /\.(mp4|webm)(\?|$)/i.test(item.url)
+                            ? <video className="exploration-media" src={item.url} autoPlay muted loop playsInline aria-label={item.name} />
+                            : <Image className="exploration-media" src={item.url} alt={item.name} width={840} height={1120} sizes="(max-width:1024px) 92vw, 419px" priority={index < 3} style={{ width: "100%", height: "auto" }} unoptimized={/\.gif(\?|$)/i.test(item.url)} />;
+                    return <button className={`exploration-tile${isEmbed ? " is-interactive" : ""}`} key={item.id} onClick={() => setViewer(index)} aria-label={isEmbed ? `View interactive prototype ${item.name}` : `View ${item.name}`}>
+                        {media}
+                        {isEmbed && <span className="exploration-tile-badge s-regular"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l8 5-8 5V1z" fill="currentColor" /></svg>Interactive</span>}
+                    </button>;
                 })}
             </div> : <p className="exploration-empty l-regular" id="exploration-gallery" role="status">New explorations are on their way.</p>}
-            {viewer !== null && <FullScreenImageComponent items={images.map(item => ({ url: item.url, name: item.name, year: item.year, category, desc: item.desc, tools: item.tools })) as LightboxItem[]} index={viewer} close={() => setViewer(null)} />}
+            {viewer !== null && <FullScreenImageComponent items={images.map(item => ({ url: item.url, name: item.name, year: item.year, category, desc: item.desc, tools: item.tools, embed: item.embed, provider: item.provider })) as LightboxItem[]} index={viewer} close={() => setViewer(null)} />}
         </div>
     </PortfolioShell>;
 }
