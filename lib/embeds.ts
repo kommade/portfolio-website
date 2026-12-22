@@ -38,23 +38,24 @@ export function safeEmbedUrl(value: string) {
     }
 }
 
-function parseFigmaPrototype(input: string): { url: URL } | { message: string } {
+function parseFigmaLink(input: string): { url: URL } | { message: string } {
     let url: URL;
     try {
         url = new URL(input.trim());
     } catch {
-        return { message: "Enter a valid prototype link." };
+        return { message: "Enter a valid Figma link." };
     }
-    if (url.protocol !== "https:") return { message: "Prototype links must use https." };
-    if (!isFigmaHost(url.hostname)) return { message: "Only Figma prototype links are supported right now." };
-    if (!url.pathname.startsWith("/proto/")) {
-        return { message: "Use the Figma prototype link (…/proto/…), not the design-file link." };
+    if (url.protocol !== "https:") return { message: "Figma links must use https." };
+    if (!isFigmaHost(url.hostname)) return { message: "Only Figma links are supported right now." };
+    const kind = url.pathname.split("/")[1];
+    if (kind !== "proto" && kind !== "slides") {
+        return { message: "Use a Figma prototype or Slides link (/proto/ or /slides/), not a design-file link." };
     }
     return { url };
 }
 
 async function resolveFigma(input: string): Promise<EmbedResult> {
-    const parsed = parseFigmaPrototype(input);
+    const parsed = parseFigmaLink(input);
     if ("message" in parsed) return { success: false, message: parsed.message };
 
     // Drop presentation-only params (share token, viewport, sidebar) so the embed is stable.
@@ -69,7 +70,7 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
             signal: AbortSignal.timeout(10000),
         });
         if (!response.ok) {
-            return { success: false, message: "Figma did not return a preview for this prototype. Check that the link is public." };
+            return { success: false, message: "Figma did not return a preview for this link. Check that the link is public." };
         }
         const data = await response.json() as {
             title?: unknown;
@@ -80,7 +81,7 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
         };
         const html = typeof data.html === "string" ? data.html : "";
         const src = html.match(/src\s*=\s*["']([^"']+)["']/i)?.[1];
-        if (!src) return { success: false, message: "Figma did not return an embed for this prototype." };
+        if (!src) return { success: false, message: "Figma did not return an embed for this link." };
 
         let embed: URL;
         try {
@@ -115,24 +116,24 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
             },
         };
     } catch {
-        return { success: false, message: "Could not reach Figma to resolve that prototype link." };
+        return { success: false, message: "Could not reach Figma to resolve that link." };
     }
 }
 
 /**
- * Resolve a prototype link into an iframe URL plus optional metadata.
+ * Resolve a Figma prototype or Slides link into an iframe URL plus optional metadata.
  * Additional tools can be added as provider branches here and to the CSP frame-src list.
  */
 export async function resolveEmbed(input: string): Promise<EmbedResult> {
     const trimmed = input.trim();
-    if (!trimmed) return { success: false, message: "Paste a prototype link." };
+    if (!trimmed) return { success: false, message: "Paste a Figma link." };
 
     let url: URL;
     try {
         url = new URL(trimmed);
     } catch {
-        return { success: false, message: "Enter a valid prototype link." };
+        return { success: false, message: "Enter a valid Figma link." };
     }
     if (isFigmaHost(url.hostname)) return resolveFigma(trimmed);
-    return { success: false, message: "This prototype link is not supported yet. Figma prototype links are supported now." };
+    return { success: false, message: "This link is not supported yet. Figma prototype and Slides links are supported now." };
 }

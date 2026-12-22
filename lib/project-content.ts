@@ -2,6 +2,7 @@ import { parseCountUpValue } from "./count-up";
 import { safeEmbedUrl } from "./embeds";
 
 export const cardColours = ["sage", "grape", "purple", "brick"] as const;
+export const imageToggleLabelLimit = 24;
 export type CardColour = typeof cardColours[number];
 export type StoryImage = { url: string; alt: string; caption: string };
 export type ImageToggleOption = { label: string; image: StoryImage };
@@ -149,13 +150,13 @@ export function validateProject(value: unknown): asserts value is ProjectRecord 
                 if (options.length !== 2) fail("An image toggle needs exactly two images and labels.");
                 for (const value of options) {
                     const option = obj(value);
-                    if (!text(option.label, 100) || !option.label.trim()) fail("Add a label for each image toggle option (up to 100 characters).");
+                    if (!text(option.label, imageToggleLabelLimit) || !option.label.trim()) fail(`Add a label for each image toggle option (up to ${imageToggleLabelLimit} characters).`);
                     image(option.image);
                 }
                 break;
             }
             case "video": if (!text(b.url, 2048) || !safeVideo(b.url) || !text(b.poster, 2048) || !safeImage(b.poster) || !text(b.title, 300) || !text(b.caption, 4000) || !text(b.subtitles, 2048) || !safeVideo(b.subtitles)) fail("Invalid video or poster URL."); break;
-            case "embed": if (!text(b.url, 2048) || !safeLink(b.url) || !text(b.embed, 2048) || !safeEmbedUrl(b.embed) || !text(b.provider, 40) || !b.provider.trim() || !text(b.title, 300) || !text(b.caption, 4000)) fail("Invalid interactive embed. Resolve the prototype link before saving."); break;
+            case "embed": if (!text(b.url, 2048) || !safeLink(b.url) || !text(b.embed, 2048) || !safeEmbedUrl(b.embed) || !text(b.provider, 40) || !b.provider.trim() || !text(b.title, 300) || !text(b.caption, 4000)) fail("Invalid interactive embed. Resolve the Figma link before saving."); break;
             case "button": if (!text(b.label, 150) || !b.label.trim() || !text(b.href, 2048) || !safeLink(b.href) || typeof b.newTab !== "boolean") fail("Add a button label and a valid web, email or page link."); break;
             case "cards": {
                 const cards = arr(b.cards, 8), cardIds = new Set();

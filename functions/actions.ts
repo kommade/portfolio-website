@@ -92,7 +92,7 @@ export const submitNewFunStuff = async (formData: FormData) => {
     const nextId = keys.reduce((max, key) => Math.max(max, parseInt(key.split(":")[1] || "0", 10) + 1), 0);
     const link = String(formData.get("link") || "").trim();
     if (link) {
-        if (category !== "interaction") return { success: false, message: "Prototype links are only supported for the Interaction category." };
+        if (category !== "interaction") return { success: false, message: "Figma links are only supported for the Interaction category." };
         const resolved = await resolveEmbed(link);
         if (!resolved.success) return { success: false, message: resolved.message };
         const poster = resolved.data.posterUrl

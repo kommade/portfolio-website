@@ -72,7 +72,7 @@ export default function NewExplorationForm() {
         event.preventDefault();
         setError("");
         if (usesLink ? !link.trim() : !mediaUrl) {
-            setError(usesLink ? "Paste a prototype link first." : "Wait for the media upload to finish first.");
+            setError(usesLink ? "Paste a Figma link first." : "Wait for the media upload to finish first.");
             return;
         }
         setBusy(true);
@@ -119,13 +119,13 @@ export default function NewExplorationForm() {
                 {category === "interaction" && <div className="s-regular exploration-form-source">
                     <span>Interaction source</span>
                     <div className="exploration-form-toggle" role="group" aria-label="Interaction source">
-                        <button type="button" className={source === "file" ? "is-active" : ""} aria-pressed={source === "file"} onClick={() => setSource("file")}>Upload GIF / video</button>
-                        <button type="button" className={source === "link" ? "is-active" : ""} aria-pressed={source === "link"} onClick={() => setSource("link")}>Figma prototype link</button>
+                        <button type="button" className={source === "file" ? "is-active" : ""} aria-pressed={source === "file"} onClick={() => setSource("file")}>Upload file</button>
+                        <button type="button" className={source === "link" ? "is-active" : ""} aria-pressed={source === "link"} onClick={() => setSource("link")}>Figma link</button>
                     </div>
                 </div>}
-                {usesLink ? <label className="s-regular">Prototype link
-                    <input type="url" value={link} onChange={event => setLink(event.target.value)} placeholder="https://www.figma.com/proto/..." required />
-                    <span className="exploration-form-hint">Paste a Figma prototype link (Share &gt; Copy link). The first frame becomes the preview image.</span>
+                {usesLink ? <label className="s-regular">Figma link
+                    <input type="url" value={link} onChange={event => setLink(event.target.value)} placeholder="https://www.figma.com/proto/... or .../slides/..." required />
+                    <span className="exploration-form-hint">Paste a Figma prototype or Slides link (Share &gt; Copy link). The first frame becomes the preview image.</span>
                 </label> : <div className="s-regular">Media
                     <span className="exploration-form-file">
                         <label className="admin-button">

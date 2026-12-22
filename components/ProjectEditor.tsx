@@ -7,15 +7,15 @@ import Image from "next/image";
 import { saveProject, resolveInteractiveEmbed } from "@/functions/project-actions";
 import { discardProjectMedia } from "@/functions/media-actions";
 import { projectMediaUrls, uploadedMediaKey } from "@/lib/media";
-import { cardColours, newBlock, safeImage, storyBlocks, validateProject, type ProjectRecord, type StoryBlock, type StoryImage } from "@/lib/project-content";
+import { cardColours, imageToggleLabelLimit, newBlock, safeImage, storyBlocks, validateProject, type ProjectRecord, type StoryBlock, type StoryImage } from "@/lib/project-content";
 import PortfolioShell from "./PortfolioShell";
 import StoryContent from "./StoryContent";
 import MediaUpload, { UploadTrackingContext } from "./MediaUpload";
 import { AdminIcon } from "./AdminControls";
 import { readPendingMedia, storePendingMedia } from "@/lib/pending-media-cleanup";
 
-function Field({ label, value, change, multiline = false, help, readOnly = false }: { label: string; value: string; change: (value: string) => void; multiline?: boolean; help?: string; readOnly?: boolean }) {
-    return <label className="m-regular editor-field"><span className="m-regular">{label}</span>{multiline ? <textarea className="l-regular" rows={3} value={value} onChange={event => change(event.target.value)} /> : <input className="l-regular" value={value} readOnly={readOnly} onChange={event => change(event.target.value)} />}{help && <small className="s-regular">{help}</small>}</label>;
+function Field({ label, value, change, multiline = false, help, readOnly = false, maxLength }: { label: string; value: string; change: (value: string) => void; multiline?: boolean; help?: string; readOnly?: boolean; maxLength?: number }) {
+    return <label className="m-regular editor-field"><span className="m-regular">{label}</span>{multiline ? <textarea className="l-regular" rows={3} maxLength={maxLength} value={value} onChange={event => change(event.target.value)} /> : <input className="l-regular" value={value} readOnly={readOnly} maxLength={maxLength} onChange={event => change(event.target.value)} />}{help && <small className="s-regular">{help}</small>}</label>;
 }
 
 function MediaUrlField({ label, value, change }: { label: string; value: string; change: (value: string) => void }) {
@@ -51,7 +51,7 @@ function EmbedFields({ block, change, busy }: { block: Extract<StoryBlock, { typ
     const [resolving, setResolving] = useState(false);
     const [error, setError] = useState("");
     const resolve = async () => {
-        if (!block.url.trim()) { setError("Paste a Figma prototype link first."); return; }
+        if (!block.url.trim()) { setError("Paste a Figma link first."); return; }
         setResolving(true); setError(""); busy(true);
         try {
             const result = await resolveInteractiveEmbed(block.url);
@@ -67,7 +67,7 @@ function EmbedFields({ block, change, busy }: { block: Extract<StoryBlock, { typ
         }
     };
     return <>
-        <Field label="Figma prototype link" value={block.url} change={url => change({ ...block, url, ...(url === block.url ? {} : { embed: "", provider: "" }) })} help="Paste a Figma prototype link, then resolve it." />
+        <Field label="Figma prototype or Slides link" value={block.url} change={url => change({ ...block, url, ...(url === block.url ? {} : { embed: "", provider: "" }) })} help="Paste a Figma prototype or Slides link, then resolve it." />
         <div className="editor-actions">
             <button className="l-regular admin-button" type="button" disabled={resolving} onClick={resolve}>{resolving ? "Resolving…" : block.embed ? "Resolve again" : "Resolve link"}</button>
         </div>
@@ -86,7 +86,7 @@ function BlockFields({ block, change, busy, uploading }: { block: StoryBlock; ch
         case "gallery": return <><div className="editor-gallery">{block.images.map((image, index) => <fieldset className="editor-mini-card" key={index}><legend className="m-regular">Image {index + 1}</legend><ImageFields value={image} change={value => change({ ...block, images: block.images.map((item, i) => i === index ? value : item) })} busy={busy} /><button className="l-regular admin-button" type="button" disabled={uploading} onClick={() => change({ ...block, images: block.images.filter((_, i) => i !== index) })}>Remove image {index + 1}</button></fieldset>)}</div><button className="l-regular admin-button" type="button" disabled={uploading || block.images.length >= 12} onClick={() => change({ ...block, images: [...block.images, { url: "", alt: "", caption: "" }] })}><Plus />Add image</button></>;
         case "image-toggle": return <div className="editor-gallery">{block.options.map((option, index) => <fieldset className="editor-mini-card" key={index}>
             <legend className="m-regular">Image {index + 1}</legend>
-            <Field label="Toggle label" value={option.label} change={label => change({ ...block, options: block.options.map((item, i) => i === index ? { ...item, label } : item) as typeof block.options })} />
+            <Field label="Toggle label" value={option.label} change={label => change({ ...block, options: block.options.map((item, i) => i === index ? { ...item, label } : item) as typeof block.options })} maxLength={imageToggleLabelLimit} help={`Single line, up to ${imageToggleLabelLimit} characters.`} />
             <ImageFields value={option.image} change={image => change({ ...block, options: block.options.map((item, i) => i === index ? { ...item, image } : item) as typeof block.options })} busy={busy} />
         </fieldset>)}</div>;
         case "button": return <><Field label="Button label" value={block.label} change={label => change({ ...block, label })} /><Field label="Button link" value={block.href} change={href => change({ ...block, href })} help="https://…, mailto:…, /page, or #section" /><label className="m-regular editor-check"><input type="checkbox" checked={block.newTab} onChange={event => change({ ...block, newTab: event.target.checked })} />Open in a new tab</label></>;

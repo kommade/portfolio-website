@@ -13,7 +13,7 @@ const redis = Redis.fromEnv();
 export async function resolveInteractiveEmbed(input: string) {
     try {
         await requireAdmin();
-        if (typeof input !== "string" || input.length > 2048) throw new Error("Enter a valid prototype link.");
+        if (typeof input !== "string" || input.length > 2048) throw new Error("Enter a valid Figma link.");
         return await resolveEmbed(input);
     } catch (error) {
         return { success: false as const, message: error instanceof Error ? error.message : "Unable to resolve this prototype link." };
