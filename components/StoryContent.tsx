@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { safeLink, storyBlocks, storyImages, type ProjectData, type StoryBlock, type StoryCard } from "@/lib/project-content";
@@ -83,6 +83,15 @@ export default function StoryContent({ data }: { data: ProjectData }) {
         return () => observer.disconnect();
     }, [data]);
     const picture: StoryPicture = (url, label, loaded, imageId) => url && <button type="button" className="story-image" onClick={() => setViewer(images.findIndex(image => imageId ? image.id === imageId : image.url === url))} aria-label={`Enlarge ${label || "story image"}`}><Image src={url} alt={label} width={1200} height={800} sizes="(max-width:800px) 90vw, 911px" onLoad={event => loaded?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} /></button>;
+    const scrollToSection = (event: ReactMouseEvent<HTMLAnchorElement>, id: string) => {
+        const target = document.getElementById(id);
+        if (!target) return;
+        event.preventDefault();
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        window.history.replaceState(null, "", `#${id}`);
+        setActive(id);
+    };
     return <><div className="story-layout">
         <article className="story-article">
             <h1 className="h3 story-title">{data.name || "Untitled case story"}</h1>
@@ -100,6 +109,6 @@ export default function StoryContent({ data }: { data: ProjectData }) {
             </div>
             <div className="story-body">{blocks.map(block => <StoryBlockView key={block.id} block={block} picture={picture} anchorId={anchors.get(block.id)} />)}</div>
         </article>
-        <aside className="story-contents"><DesignChip colour="grape">Contents</DesignChip><nav aria-label="Case story contents">{sections.map(section => <a className="m-light" key={section.id} href={`#${anchors.get(section.id)}`} aria-current={active === anchors.get(section.id) ? "location" : undefined}>{section.text}</a>)}</nav><Link className="m-light" href="/case-stories">All case stories</Link></aside>
+        <aside className="story-contents"><DesignChip colour="grape">Contents</DesignChip><nav aria-label="Case story contents">{sections.map(section => { const anchor = anchors.get(section.id)!; return <a className="m-light" key={section.id} href={`#${anchor}`} aria-current={active === anchor ? "location" : undefined} onClick={event => scrollToSection(event, anchor)}>{section.text}</a>; })}</nav><Link className="m-light" href="/case-stories">All case stories</Link></aside>
     </div>{viewer !== null && images[viewer] && <PhotoViewer images={images} index={viewer} close={() => setViewer(null)} />}</>;
 }
