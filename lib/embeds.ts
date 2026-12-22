@@ -64,6 +64,27 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
     // Figma serves Slides embeds in presentation view at /deck; oEmbed follows the URL path.
     const embedSource = new URL(source.toString());
     if (embedSource.pathname.startsWith("/slides/")) embedSource.pathname = embedSource.pathname.replace(/^\/slides\//, "/deck/");
+    const isSlides = embedSource.pathname.startsWith("/deck/");
+    const directEmbed = (): EmbedResult => {
+        const embed = new URL(embedSource.toString());
+        embed.hostname = "embed.figma.com";
+        embed.searchParams.set("embed-host", "oembed");
+        embed.searchParams.set("theme", "light");
+        const slug = embedSource.pathname.split("/")[3] || "";
+        let title = slug.replace(/-+/g, " ").trim();
+        try { title = decodeURIComponent(title); } catch { /* keep the slug text */ }
+        return {
+            success: true,
+            data: {
+                provider: "figma",
+                embedUrl: embed.toString(),
+                sourceUrl: source.toString(),
+                title: title || undefined,
+                width: 800,
+                height: 450,
+            },
+        };
+    };
 
     try {
         const endpoint = new URL("https://www.figma.com/api/oembed");
@@ -73,6 +94,7 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
             signal: AbortSignal.timeout(10000),
         });
         if (!response.ok) {
+            if (isSlides) return directEmbed();
             return { success: false, message: "Figma did not return a preview for this link. Check that the link is public." };
         }
         const data = await response.json() as {
@@ -84,16 +106,16 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
         };
         const html = typeof data.html === "string" ? data.html : "";
         const src = html.match(/src\s*=\s*["']([^"']+)["']/i)?.[1];
-        if (!src) return { success: false, message: "Figma did not return an embed for this link." };
+        if (!src) return isSlides ? directEmbed() : { success: false, message: "Figma did not return an embed for this link." };
 
         let embed: URL;
         try {
             embed = new URL(decodeHtml(src));
         } catch {
-            return { success: false, message: "Figma returned an invalid embed URL." };
+            return isSlides ? directEmbed() : { success: false, message: "Figma returned an invalid embed URL." };
         }
         if (embed.protocol !== "https:" || !embedFrameHosts.has(embed.hostname)) {
-            return { success: false, message: "Figma returned an unexpected embed URL." };
+            return isSlides ? directEmbed() : { success: false, message: "Figma returned an unexpected embed URL." };
         }
 
         let posterUrl: string | undefined;
@@ -119,6 +141,7 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
             },
         };
     } catch {
+        if (isSlides) return directEmbed();
         return { success: false, message: "Could not reach Figma to resolve that link." };
     }
 }
