@@ -650,7 +650,6 @@ input[type=number] {
 .lightbox-media { display: flex; align-items: center; justify-content: center; max-width: 100%; min-height: 0; }
 .lightbox-media.is-embed { width: 100%; flex-direction: column; }
 .lightbox-embed { width: min(1100px, 100%); height: min(calc(100vh - 120px), 760px); border: 1px solid var(--color-monsoon-100); border-radius: 12px; background: #fff; }
-.lightbox-embed-link { margin-top: 8px; color: var(--color-jacksons-purple-500); text-decoration: underline; }
 .lightbox-image { display: block; max-width: 100%; max-height: calc(100vh - 100px); width: auto; height: auto; }
 .lightbox-media video { max-width: 100%; max-height: calc(100vh - 100px); background: #000; }
 .lightbox-caption { margin: 8px 0 0; text-align: center; font-style: italic; font-size: 14px; line-height: 20px; }
@@ -777,8 +776,6 @@ input[type=number] {
 .story-video { @apply w-full rounded-2xl bg-monsoon-950; max-height: 75vh; }
 .story-embed-frame { width: 100%; overflow: hidden; border: 1px solid var(--color-monsoon-100); border-radius: 16px; background: #fff; }
 .story-embed-frame iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; background: #fff; }
-.story-embed-link { display: inline-block; margin-top: 8px; }
-.story-embed-link a { color: var(--color-jacksons-purple-500); text-decoration: underline; }
 .story-video-placeholder { @apply flex items-center justify-center text-white; aspect-ratio: 16 / 9; }
 .story-action .design-button { width: fit-content; max-width: 100%; white-space: normal; }
 .story-card-grid { @apply grid gap-5; grid-template-columns: repeat(auto-fit,minmax(min(140px,100%),1fr)); container-type: inline-size; }
