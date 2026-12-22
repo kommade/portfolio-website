@@ -5,6 +5,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from "re
 import Image from "next/image";
 import Link from "next/link";
 import { safeLink, storyBlocks, storyImages, type ProjectData, type StoryBlock, type StoryCard } from "@/lib/project-content";
+import { safeEmbedUrl } from "@/lib/embeds";
 import { DesignChip, DesignIcon } from "./PortfolioShell";
 import PhotoViewer from "./PhotoViewer";
 import { Card } from "./ui/card";
@@ -62,6 +63,13 @@ export function StoryBlockView({ block, picture, anchorId }: { block: StoryBlock
         case "gallery": return <StoryGallery block={block} picture={picture} />;
         case "image-toggle": return <ImageToggle options={block.options} renderImage={(image, index) => picture(image.url, image.alt, undefined, `${block.id}-image-${index}`)} renderCaption={text => <RichText typography="m-light" text={text} />} />;
         case "video": return block.url ? <figure className="story-media"><StoryVideo block={block} />{block.caption && <figcaption><RichText typography="m-light" text={block.caption} /></figcaption>}</figure> : null;
+        case "embed": return block.embed && safeEmbedUrl(block.embed) ? <figure className="story-media story-embed">
+            <div className="story-embed-frame"><iframe src={block.embed} title={block.title || "Interactive prototype"} allowFullScreen loading="lazy" /></div>
+            {(block.caption || safeLink(block.url)) && <figcaption>
+                {block.caption && <RichText typography="m-light" text={block.caption} />}
+                {safeLink(block.url) && <span className="story-embed-link"><a href={block.url} target="_blank" rel="noopener noreferrer">Open prototype ↗</a></span>}
+            </figcaption>}
+        </figure> : null;
         case "button": return <div className="story-action">{safeLink(block.href) ? <a className="l-regular design-button" href={block.href} target={block.newTab ? "_blank" : undefined} rel="noopener noreferrer">{block.label}<DesignIcon name="arrow" /></a> : <span className="l-regular design-button" aria-disabled="true">{block.label}<DesignIcon name="arrow" /></span>}</div>;
         case "cards": return <div className="story-outcomes"><div className="story-card-grid">{block.cards.map(card => <Card className={`story-stat story-stat-${card.colour}`} key={card.id}>
             <CardValue card={card} /><RichText typography="l-light" text={card.text} />

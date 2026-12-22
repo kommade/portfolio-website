@@ -26,6 +26,18 @@ function isFigmaHost(hostname: string) {
     return hostname === "figma.com" || hostname.endsWith(".figma.com");
 }
 
+const embedFrameHosts = new Set(["embed.figma.com", "www.figma.com"]);
+
+/** Hosts currently allowed to render inside the case-story/exploration iframe. */
+export function safeEmbedUrl(value: string) {
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" && embedFrameHosts.has(url.hostname);
+    } catch {
+        return false;
+    }
+}
+
 function parseFigmaPrototype(input: string): { url: URL } | { message: string } {
     let url: URL;
     try {
@@ -76,7 +88,7 @@ async function resolveFigma(input: string): Promise<EmbedResult> {
         } catch {
             return { success: false, message: "Figma returned an invalid embed URL." };
         }
-        if (embed.protocol !== "https:" || !(embed.hostname === "embed.figma.com" || embed.hostname === "www.figma.com")) {
+        if (embed.protocol !== "https:" || !embedFrameHosts.has(embed.hostname)) {
             return { success: false, message: "Figma returned an unexpected embed URL." };
         }
 

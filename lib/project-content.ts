@@ -1,4 +1,5 @@
 import { parseCountUpValue } from "./count-up";
+import { safeEmbedUrl } from "./embeds";
 
 export const cardColours = ["sage", "grape", "purple", "brick"] as const;
 export type CardColour = typeof cardColours[number];
@@ -12,6 +13,7 @@ export type StoryBlock = { id: string } & (
     | { type: "gallery"; images: StoryImage[] }
     | { type: "image-toggle"; options: [ImageToggleOption, ImageToggleOption] }
     | { type: "video"; url: string; poster: string; caption: string; title: string; subtitles: string }
+    | { type: "embed"; url: string; embed: string; provider: string; title: string; caption: string }
     | { type: "button"; label: string; href: string; newTab: boolean }
     | { type: "cards"; cards: StoryCard[]; caption: string }
 );
@@ -79,6 +81,7 @@ export function newBlock(type: StoryBlock["type"]): StoryBlock {
         case "gallery": return { id, type, images: [{ url: "", alt: "", caption: "" }, { url: "", alt: "", caption: "" }] };
         case "image-toggle": return { id, type, options: [{ label: "Before", image: { url: "", alt: "", caption: "" } }, { label: "After", image: { url: "", alt: "", caption: "" } }] };
         case "video": return { id, type, url: "", poster: "", caption: "", title: "", subtitles: "" };
+        case "embed": return { id, type, url: "", embed: "", provider: "", title: "", caption: "" };
         case "button": return { id, type, label: "View more", href: "", newTab: true };
         case "cards": return { id, type, caption: "", cards: [{ id: crypto.randomUUID(), value: "", text: "", colour: "sage" }] };
     }
@@ -152,6 +155,7 @@ export function validateProject(value: unknown): asserts value is ProjectRecord 
                 break;
             }
             case "video": if (!text(b.url, 2048) || !safeVideo(b.url) || !text(b.poster, 2048) || !safeImage(b.poster) || !text(b.title, 300) || !text(b.caption, 4000) || !text(b.subtitles, 2048) || !safeVideo(b.subtitles)) fail("Invalid video or poster URL."); break;
+            case "embed": if (!text(b.url, 2048) || !safeLink(b.url) || !text(b.embed, 2048) || !safeEmbedUrl(b.embed) || !text(b.provider, 40) || !b.provider.trim() || !text(b.title, 300) || !text(b.caption, 4000)) fail("Invalid interactive embed. Resolve the prototype link before saving."); break;
             case "button": if (!text(b.label, 150) || !b.label.trim() || !text(b.href, 2048) || !safeLink(b.href) || typeof b.newTab !== "boolean") fail("Add a button label and a valid web, email or page link."); break;
             case "cards": {
                 const cards = arr(b.cards, 8), cardIds = new Set();

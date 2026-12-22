@@ -4,10 +4,21 @@ import { Redis } from "@upstash/redis";
 import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "./project-auth";
 import { validateProject, type ProjectRecord } from "@/lib/project-content";
+import { resolveEmbed } from "@/lib/embeds";
 import { projectMediaUrls, uploadedMediaKey } from "@/lib/media";
 import { cleanupMediaCandidates, validateCleanupUrls } from "./media-cleanup";
 
 const redis = Redis.fromEnv();
+
+export async function resolveInteractiveEmbed(input: string) {
+    try {
+        await requireAdmin();
+        if (typeof input !== "string" || input.length > 2048) throw new Error("Enter a valid prototype link.");
+        return await resolveEmbed(input);
+    } catch (error) {
+        return { success: false as const, message: error instanceof Error ? error.message : "Unable to resolve this prototype link." };
+    }
+}
 
 // Check ownership, URL uniqueness and revision atomically. Legacy revisions are 0.
 const saveScript = `

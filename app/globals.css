@@ -775,6 +775,10 @@ input[type=number] {
 .story-media figcaption,.story-card-caption { @apply mt-4; }
 .story-media figcaption .story-rich-text,.story-card-caption .story-rich-text { @apply text-sm; }
 .story-video { @apply w-full rounded-2xl bg-monsoon-950; max-height: 75vh; }
+.story-embed-frame { width: 100%; overflow: hidden; border: 1px solid var(--color-monsoon-100); border-radius: 16px; background: #fff; }
+.story-embed-frame iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; background: #fff; }
+.story-embed-link { display: inline-block; margin-top: 8px; }
+.story-embed-link a { color: var(--color-jacksons-purple-500); text-decoration: underline; }
 .story-video-placeholder { @apply flex items-center justify-center text-white; aspect-ratio: 16 / 9; }
 .story-action .design-button { width: fit-content; max-width: 100%; white-space: normal; }
 .story-card-grid { @apply grid gap-5; grid-template-columns: repeat(auto-fit,minmax(min(140px,100%),1fr)); container-type: inline-size; }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Eye, Plus, Undo2 } from "lucide-react";
 import Image from "next/image";
-import { saveProject } from "@/functions/project-actions";
+import { saveProject, resolveInteractiveEmbed } from "@/functions/project-actions";
 import { discardProjectMedia } from "@/functions/media-actions";
 import { projectMediaUrls, uploadedMediaKey } from "@/lib/media";
 import { cardColours, newBlock, safeImage, storyBlocks, validateProject, type ProjectRecord, type StoryBlock, type StoryImage } from "@/lib/project-content";
@@ -47,6 +47,37 @@ function ImageFields({ value, change, busy }: { value: StoryImage; change: (valu
     </div>;
 }
 
+function EmbedFields({ block, change, busy }: { block: Extract<StoryBlock, { type: "embed" }>; change: (value: StoryBlock) => void; busy: (value: boolean) => void }) {
+    const [resolving, setResolving] = useState(false);
+    const [error, setError] = useState("");
+    const resolve = async () => {
+        if (!block.url.trim()) { setError("Paste a Figma prototype link first."); return; }
+        setResolving(true); setError(""); busy(true);
+        try {
+            const result = await resolveInteractiveEmbed(block.url);
+            if (result.success) {
+                change({ ...block, url: result.data.sourceUrl, embed: result.data.embedUrl, provider: result.data.provider, title: block.title || result.data.title || "Interactive prototype" });
+            } else {
+                setError(result.message || "Could not resolve this link.");
+            }
+        } catch {
+            setError("Could not resolve this link.");
+        } finally {
+            setResolving(false); busy(false);
+        }
+    };
+    return <>
+        <Field label="Figma prototype link" value={block.url} change={url => change({ ...block, url, ...(url === block.url ? {} : { embed: "", provider: "" }) })} help="Paste a Figma prototype link, then resolve it." />
+        <div className="editor-actions">
+            <button className="l-regular admin-button" type="button" disabled={resolving} onClick={resolve}>{resolving ? "Resolving…" : block.embed ? "Resolve again" : "Resolve link"}</button>
+        </div>
+        {error && <p className="m-regular editor-error" role="alert">{error}</p>}
+        {block.embed && <p className="s-regular editor-help">Embed resolved. Save to apply it, or use Preview.</p>}
+        <Field label="Embed title" value={block.title} change={title => change({ ...block, title })} help="Used for accessibility." />
+        <Field label="Caption" multiline value={block.caption} change={caption => change({ ...block, caption })} />
+    </>;
+}
+
 function BlockFields({ block, change, busy, uploading }: { block: StoryBlock; change: (block: StoryBlock) => void; busy: (value: boolean) => void; uploading: boolean }) {
     switch (block.type) {
         case "heading": return <Field label="Section heading" value={block.text} change={text => change({ ...block, text })} />;
@@ -60,6 +91,7 @@ function BlockFields({ block, change, busy, uploading }: { block: StoryBlock; ch
         </fieldset>)}</div>;
         case "button": return <><Field label="Button label" value={block.label} change={label => change({ ...block, label })} /><Field label="Button link" value={block.href} change={href => change({ ...block, href })} help="https://…, mailto:…, /page, or #section" /><label className="m-regular editor-check"><input type="checkbox" checked={block.newTab} onChange={event => change({ ...block, newTab: event.target.checked })} />Open in a new tab</label></>;
         case "video": return <><MediaUpload kind="video" onUploaded={url => change({ ...block, url })} onBusy={busy} /><MediaUrlField label="Video URL" value={block.url} change={url => change({ ...block, url })} /><Field label="Video title" value={block.title} change={title => change({ ...block, title })} /><Field label="Video caption" value={block.caption} change={caption => change({ ...block, caption })} /><fieldset className="editor-mini-card"><legend className="m-regular">Poster image (optional)</legend><MediaUpload onUploaded={poster => change({ ...block, poster })} onBusy={busy} /><MediaUrlField label="Poster URL" value={block.poster} change={poster => change({ ...block, poster })} /></fieldset><fieldset className="editor-mini-card"><legend className="m-regular">Accessibility captions (optional)</legend><MediaUpload kind="subtitles" onUploaded={subtitles => change({ ...block, subtitles })} onBusy={busy} /><MediaUrlField label="WebVTT captions URL" value={block.subtitles} change={subtitles => change({ ...block, subtitles })} /></fieldset></>;
+        case "embed": return <EmbedFields block={block} change={change} busy={busy} />;
         case "cards": return <><div className="editor-card-list">{block.cards.map((card, index) => <fieldset className={`editor-mini-card story-stat-${card.colour}`} key={card.id}><legend className="m-regular">Card {index + 1}</legend>
             <Field label="Value or headline" value={card.value} change={value => change({ ...block, cards: block.cards.map(item => item.id === card.id ? { ...item, value } : item) })} />
             <label className="m-regular editor-check"><input type="checkbox" checked={card.countUp === true} onChange={event => change({ ...block, cards: block.cards.map(item => item.id === card.id ? { ...item, countUp: event.target.checked } : item) })} />Count up when this card comes into view</label>
@@ -71,7 +103,7 @@ function BlockFields({ block, change, busy, uploading }: { block: StoryBlock; ch
     }
 }
 
-const blockNames: Record<StoryBlock["type"], string> = { heading: "Heading", text: "Text", image: "Image", gallery: "Image gallery", "image-toggle": "Image toggle", video: "Video", button: "Button", cards: "Styled cards" };
+const blockNames: Record<StoryBlock["type"], string> = { heading: "Heading", text: "Text", image: "Image", gallery: "Image gallery", "image-toggle": "Image toggle", video: "Video", embed: "Interactive embed", button: "Button", cards: "Styled cards" };
 
 export default function ProjectEditor({ initial, projectKey = null }: { initial: ProjectRecord; projectKey?: string | null }) {
     const [data, setData] = useState<ProjectRecord>(() => ({ ...initial, data: { ...initial.data, main: { ...initial.data.main, blocks: storyBlocks(initial) } } }));
