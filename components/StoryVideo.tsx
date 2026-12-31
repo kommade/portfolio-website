@@ -9,12 +9,20 @@ export default function StoryVideo({ block }: { block: Extract<StoryBlock, { typ
 
     // Video extensions can insert controls before hydration. Introduce the player
     // only after React has hydrated the matching server/client placeholder.
-    if (!mounted) return <div className="l-regular story-video story-video-placeholder" aria-label={block.title || "Project video"}>
-        <a className="l-regular" href={block.url}>Open video</a>
-    </div>;
+    const title = block.title && <h3 className="story-video-title">{block.title}</h3>;
 
-    return <video className="l-regular story-video" src={block.url} poster={block.poster || undefined} controls playsInline preload="metadata" aria-label={block.title || "Project video"}>
-        {block.subtitles && <track kind="captions" src={block.subtitles} srcLang="en" label="English" default />}
-        Your browser cannot play this video. <a className="l-regular" href={block.url}>Download the video</a>.
-    </video>;
+    if (!mounted) return <>
+        {title}
+        <div className="l-regular story-video story-video-placeholder" aria-label={block.title || "Project video"}>
+            <a className="l-regular" href={block.url}>Open video</a>
+        </div>
+    </>;
+
+    return <>
+        {title}
+        <video className="l-regular story-video" src={block.url} poster={block.poster || undefined} controls playsInline preload="metadata" aria-label={block.title || "Project video"}>
+            {block.subtitles && <track kind="captions" src={block.subtitles} srcLang="en" label="English" default />}
+            Your browser cannot play this video. <a className="l-regular" href={block.url}>Download the video</a>.
+        </video>
+    </>;
 }
