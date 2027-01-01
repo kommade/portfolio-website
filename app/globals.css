@@ -774,7 +774,7 @@ input[type=number] {
 .story-media figcaption,.story-card-caption { @apply mt-4; }
 .story-media figcaption .story-rich-text,.story-card-caption .story-rich-text { @apply text-sm; }
 .story-video { @apply w-full rounded-2xl bg-monsoon-950; max-height: 75vh; }
-.story-video-title { font: 400 24px/1.33 Gascogne,serif; color: var(--color-brick-500); letter-spacing: 0; margin-bottom: 12px; }
+.story-video-title { margin-top: 12px; }
 .story-embed-frame { width: 100%; overflow: hidden; border: 1px solid var(--color-monsoon-100); border-radius: 16px; background: #fff; }
 .story-embed-frame iframe { display: block; width: 100%; height: min(78vh, 760px); border: 0; background: #fff; }
 .story-video-placeholder { @apply flex items-center justify-center text-white; aspect-ratio: 16 / 9; }
